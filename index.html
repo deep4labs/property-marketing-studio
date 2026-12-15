@@ -1,0 +1,1634 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Marketing Studio — Agyan 360</title>
+
+<style>
+:root{
+  --navy:#14284b;
+  --gold:#b88a35;
+  --bg:#f4f6fa;
+  --ink:#17243a;
+  --muted:#667085;
+  --line:#dfe5ee;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+  color:var(--ink);
+}
+header{
+  background:linear-gradient(120deg,#14284b,#253e68);
+  color:white;
+  padding:24px 18px;
+}
+.wrap{max-width:1080px;margin:auto}
+.brand{
+  font-size:12px;
+  letter-spacing:2px;
+  color:#e4c27a;
+  font-weight:700;
+}
+.hero{font-size:26px;font-weight:800;margin:8px 0}
+.sub{color:#dbe4f2;font-size:14px;line-height:1.5}
+main{
+  max-width:1080px;
+  margin:20px auto;
+  padding:0 14px 40px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 4px 18px #14284b0a;
+}
+h2{font-size:17px;margin:0 0 14px;color:var(--navy)}
+h3{font-size:15px;margin:0 0 8px}
+label{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  color:#475467;
+  margin:12px 0 6px;
+}
+input,select,textarea{
+  width:100%;
+  border:1px solid #cfd7e3;
+  border-radius:9px;
+  padding:11px 12px;
+  font:inherit;
+  font-size:14px;
+  background:white;
+  color:var(--ink);
+}
+textarea{min-height:76px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{
+  border:0;
+  border-radius:10px;
+  padding:11px 14px;
+  font-weight:700;
+  cursor:pointer;
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{
+  background:var(--gold);
+  color:#171717;
+  width:100%;
+  margin-top:15px;
+}
+.secondary{background:#edf1f7;color:var(--navy)}
+.copy{background:var(--navy);color:white;font-size:12px;padding:8px 11px}
+.hint{font-size:11px;color:var(--muted);line-height:1.5}
+.output{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:13px;
+  margin:10px 0;
+  background:#fcfdff;
+}
+.output-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.output p{
+  white-space:pre-wrap;
+  font-size:13px;
+  line-height:1.6;
+  margin:10px 0 0;
+}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.pill{
+  font-size:11px;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#eef2f8;
+  color:#34445f;
+}
+.preview{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.preview img{
+  width:90px;
+  height:90px;
+  object-fit:cover;
+  border-radius:8px;
+  border:1px solid var(--line);
+}
+.full{grid-column:1/-1}
+.empty{
+  color:var(--muted);
+  font-size:13px;
+  padding:20px;
+  text-align:center;
+  background:#f8faff;
+  border-radius:10px;
+}
+.status{
+  font-size:12px;
+  line-height:1.6;
+  color:var(--muted);
+  margin-top:10px;
+  white-space:pre-wrap;
+}
+.analysis-box{
+  background:#f8faff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+  margin-top:12px;
+  font-size:13px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.poster-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-top:16px;
+}
+.poster-card{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+  background:#fcfdff;
+  min-width:0;
+}
+.poster-card h3{
+  color:var(--navy);
+  font-size:13px;
+  line-height:1.4;
+  min-height:36px;
+}
+.poster-preview{
+  width:100%;
+  display:block;
+  border-radius:8px;
+  border:1px solid var(--line);
+  margin:8px 0;
+  height:auto;
+  aspect-ratio:4/5;
+  object-fit:contain;
+  background:#e9edf4;
+}
+.poster-card:nth-child(2) .poster-preview{aspect-ratio:9/16}
+.poster-card:nth-child(3) .poster-preview{aspect-ratio:1/1}
+.poster-card button{
+  width:100%;
+  background:var(--navy);
+  color:white;
+  font-size:12px;
+  margin-top:5px;
+}
+.quality-warning{
+  color:#8a5a00;
+  background:#fff8e8;
+  border:1px solid #f0d79f;
+  border-radius:9px;
+  padding:9px 11px;
+  font-size:12px;
+  line-height:1.5;
+}
+input[type="file"]{max-width:100%}
+.divider{
+  height:1px;
+  background:var(--line);
+  margin:18px 0;
+}
+footer{
+  max-width:1080px;
+  margin:0 auto 30px;
+  padding:0 14px;
+  color:var(--muted);
+  font-size:11px;
+}
+@media(max-width:760px){
+  main{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .hero{font-size:23px}
+  .grid{gap:8px}
+  .poster-grid{grid-template-columns:1fr}
+  .poster-card h3{min-height:0}
+  .poster-preview{max-width:360px;margin:10px auto}
+  .card{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">AGYAN 360 · REAL ESTATE MICRO-PRODUCTS</div>
+    <div class="hero">Property Marketing Studio</div>
+    <div class="sub">
+      Enter property details once. Generate bilingual marketing content,
+      analyze property photos and create promotional posters.
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- PROPERTY DETAILS -->
+<section class="card">
+  <h2>1. Property Details</h2>
+
+  <div class="grid">
+    <div>
+      <label>Property / Project Name *</label>
+      <input id="name" placeholder="e.g. Green Valley Residency">
+    </div>
+
+    <div>
+      <label>Property Type *</label>
+      <select id="type">
+        <option>Apartment / Flat</option>
+        <option>Independent House</option>
+        <option>Villa</option>
+        <option>Plot / Land</option>
+        <option>Commercial Space</option>
+        <option>Office</option>
+        <option>Shop</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Price / Starting Price *</label>
+      <input id="price" placeholder="e.g. ₹65 lakh">
+    </div>
+
+    <div>
+      <label>BHK / Configuration</label>
+      <input id="bhk" placeholder="e.g. 3 BHK">
+    </div>
+
+    <div>
+      <label>Area</label>
+      <input id="area" placeholder="e.g. 1450 sq. ft.">
+    </div>
+
+    <div>
+      <label>Location *</label>
+      <input id="location" placeholder="Locality, City">
+    </div>
+
+    <div>
+      <label>Property Status</label>
+      <select id="propertyStatus">
+        <option>Ready to Move</option>
+        <option>Under Construction</option>
+        <option>New Launch</option>
+        <option>Resale</option>
+        <option>Available for Rent</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Possession / Availability</label>
+      <input id="possession" placeholder="e.g. Immediate / Dec 2027">
+    </div>
+  </div>
+
+  <label>Key Amenities / Features</label>
+  <textarea id="amenities" placeholder="Add verified amenities and features"></textarea>
+
+  <label>Property Description / Special Selling Points</label>
+  <textarea id="description" placeholder="Add only verified details."></textarea>
+
+  <div class="grid">
+    <div>
+      <label>Broker / Company Name</label>
+      <input id="broker" placeholder="Your agency name">
+    </div>
+
+    <div>
+      <label>Contact Number</label>
+      <input id="phone" placeholder="+91 ...">
+    </div>
+  </div>
+
+  <label>Preferred Language</label>
+  <select id="language">
+    <option value="both">Hindi + English</option>
+    <option value="en">English</option>
+    <option value="hi">Hindi</option>
+  </select>
+
+  <button class="primary" id="generateBtn" onclick="generate()">
+    Generate Marketing Kit with Gemini AI
+  </button>
+
+  <p class="status" id="statusMessage" role="status">
+    Your property details are sent to the backend for AI generation.
+  </p>
+</section>
+
+<!-- MARKETING OUTPUT -->
+<section class="card">
+  <h2>2. Generated Marketing Assets</h2>
+
+  <div class="pills">
+    <span class="pill">Property Description</span>
+    <span class="pill">Social Caption</span>
+    <span class="pill">WhatsApp Message</span>
+    <span class="pill">Ad Copy</span>
+    <span class="pill">Highlights</span>
+  </div>
+
+  <div id="results">
+    <div class="empty">
+      Fill in the property details and generate your marketing kit.
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO ANALYSIS -->
+<section class="card full">
+  <h2>3. AI Property Photo Analysis</h2>
+
+  <p class="hint">
+    Upload up to 8 JPG, JPEG, PNG or WEBP photographs. AI photo analysis
+    supports up to 2 MB per photo. Original photo pixels are used for posters
+    and videos; smaller images are never silently compressed.
+  </p>
+
+  <label>Select Property Photos</label>
+  <input
+    id="photos"
+    type="file"
+    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+    multiple
+  >
+
+  <p class="status" id="photoCount" role="status">0 photos selected.</p>
+  <p class="quality-warning" id="photoQualityWarning" hidden></p>
+  <div class="preview" id="preview"></div>
+
+  <button class="primary" id="analyzeBtn" onclick="analyzePhotos()">
+    Analyze Property Photos with AI
+  </button>
+
+  <p class="status" id="photoStatus" role="status">
+    Your photos will be sent to the backend only when you click Analyze.
+  </p>
+
+  <div id="photoAnalysis"></div>
+</section>
+
+<!-- MULTI-FORMAT POSTER GENERATOR -->
+<section class="card full">
+  <h2>4. Generate All Posters</h2>
+
+  <p class="hint">
+    Create three ready-to-share poster sizes from your first uploaded
+    property photograph and the property details entered above.
+    No additional AI API call is required.
+  </p>
+
+  <div class="pills">
+    <span class="pill">Instagram / Facebook · 1080 × 1350</span>
+    <span class="pill">Story / Status · 1080 × 1920</span>
+    <span class="pill">WhatsApp Square · 1080 × 1080</span>
+  </div>
+
+  <button class="primary" id="posterBtn" onclick="createAllPosters()">
+    Generate All 3 Posters
+  </button>
+
+  <p class="status" id="posterStatus" role="status">
+    Upload at least one photo and enter property name, price and location.
+  </p>
+
+  <div id="posterArea">
+    <div class="empty">
+      Your three poster formats will appear here.
+    </div>
+  </div>
+</section>
+
+<!-- PROMPT PREVIEW -->
+<section class="card full">
+  <h2>Property Data Preview</h2>
+
+  <p class="hint">
+    The actual Gemini system prompt is kept on the server.
+    This preview shows the property facts sent for text generation.
+  </p>
+
+  <textarea
+    id="prompt"
+    readonly
+    style="min-height:130px"
+    placeholder="Generate the kit first to create the integration prompt."
+  ></textarea>
+
+  <button class="secondary" onclick="copyText('prompt')">
+    Copy Property Data
+  </button>
+</section>
+
+</main>
+
+<footer>
+  Property Marketing Studio · Agyan 360 · Gemini-powered MVP.
+  Do not enter sensitive personal information.
+  Verify all property facts, prices, approvals and availability before publishing.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let selectedPhotos = [];
+let previewUrls = [];
+let generatedPosters = [];
+
+// BASIC HELPERS
+function val(id) {
+  return $(id).value.trim();
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function getPropertyData() {
+  return {
+    name: val('name'),
+    type: val('type'),
+    price: val('price'),
+    bhk: val('bhk'),
+    area: val('area'),
+    location: val('location'),
+    status: val('propertyStatus'),
+    possession: val('possession'),
+    amenities: val('amenities'),
+    description: val('description'),
+    broker: val('broker'),
+    phone: val('phone'),
+    language: val('language')
+  };
+}
+
+function isTemporaryGeminiError(status) {
+  return [408, 429, 500, 502, 503, 504].includes(status);
+}
+
+function temporaryGeminiMessage() {
+  return 'The AI service is temporarily busy. Please try again shortly.';
+}
+
+// PHOTO SELECTION AND PREVIEW
+$('photos').addEventListener('change', event => {
+  selectedPhotos = [...event.target.files];
+
+  previewUrls.forEach(url => URL.revokeObjectURL(url));
+  previewUrls = [];
+
+  $('preview').innerHTML = '';
+  $('photoAnalysis').innerHTML = '';
+  $('posterArea').innerHTML =
+    '<div class="empty">Generate posters after selecting your photos.</div>';
+
+  $('posterStatus').textContent = 'Photos selected. Ready to generate posters.';
+  generatedPosters = [];
+  $('photoQualityWarning').hidden = true;
+  $('photoQualityWarning').textContent = '';
+
+  if (selectedPhotos.length > 8) {
+    selectedPhotos = [];
+    $('photos').value = '';
+    $('photoCount').textContent = '0 photos selected.';
+    $('photoStatus').textContent = 'Please select no more than 8 photos.';
+    alert('Please select a maximum of 8 photos.');
+    return;
+  }
+
+  const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  const selection = selectedPhotos;
+  $('photoCount').textContent =
+    selection.length + (selection.length === 1 ? ' photo selected.' : ' photos selected.');
+
+  for (const file of selection) {
+    const extension = file.name.split('.').pop().toLowerCase();
+    const validExtension = ['jpg', 'jpeg', 'png', 'webp'].includes(extension);
+
+    if (!validTypes.includes(file.type) && !validExtension) {
+      alert('Only JPG, JPEG, PNG and WEBP photos are supported.');
+      selectedPhotos = [];
+      $('photos').value = '';
+      $('preview').innerHTML = '';
+      $('photoCount').textContent = '0 photos selected.';
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Each photo must be 2 MB or smaller. Please select smaller photos.');
+      selectedPhotos = [];
+      $('photos').value = '';
+      $('preview').innerHTML = '';
+      $('photoCount').textContent = '0 photos selected.';
+      return;
+    }
+  }
+
+  const smallImages = [];
+  const dimensionChecks = selection.map((file, index) => new Promise(resolve => {
+    const url = URL.createObjectURL(file);
+    previewUrls.push(url);
+
+    const img = document.createElement('img');
+    img.alt = 'Property photo ' + (index + 1);
+    img.title = file.name;
+    $('preview').appendChild(img);
+    img.onload = () => {
+      const needsUpscaling = img.naturalWidth >= img.naturalHeight
+        ? img.naturalHeight < 1920
+        : img.naturalWidth < 1080;
+      if (needsUpscaling) {
+        smallImages.push(file.name + ' (' + img.naturalWidth + ' × ' + img.naturalHeight + ')');
+      }
+      resolve();
+    };
+    img.onerror = () => resolve();
+    img.src = url;
+  }));
+
+  $('photoStatus').textContent =
+    selection.length + ' photo(s) selected. Ready for AI analysis.';
+
+  Promise.all(dimensionChecks).then(() => {
+    if (selectedPhotos !== selection || smallImages.length === 0) return;
+    $('photoQualityWarning').textContent =
+      'Low-resolution photo warning: ' + smallImages.join(', ') +
+      '. These may need enlargement when filling a Full HD vertical frame and can appear soft. Original files are not compressed.';
+    $('photoQualityWarning').hidden = false;
+  });
+});
+
+// GENERATE FIVE MARKETING ASSETS
+async function generate() {
+  const d = getPropertyData();
+
+  if (!d.name || !d.price || !d.location) {
+    alert('Please fill Property Name, Price and Location.');
+    return;
+  }
+
+  const btn = $('generateBtn');
+  const status = $('statusMessage');
+
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+
+  status.textContent =
+    'Gemini is preparing your five marketing assets. Please wait.';
+
+  $('results').innerHTML =
+    '<div class="empty">Generating your marketing kit…</div>';
+
+  $('prompt').value = JSON.stringify(d, null, 2);
+
+  let responseReceived = false;
+  let requestErrorMessage = '';
+
+  try {
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(d)
+    });
+    responseReceived = true;
+
+    if (!response.ok) {
+      requestErrorMessage = isTemporaryGeminiError(response.status)
+        ? temporaryGeminiMessage() + ' Your property details are still here.'
+        : 'The marketing kit could not be generated. Check the property details and try again.';
+      throw new Error('Generation request failed.');
+    }
+
+    const data = await response.json();
+    const pairs = [
+      ['Property Description', data.description],
+      ['Instagram / Facebook Caption', data.socialCaption],
+      ['WhatsApp Marketing Message', data.whatsappMessage],
+      ['Promotional Ad Copy', data.adCopy],
+      ['Property Highlights', data.highlights]
+    ];
+
+    $('results').innerHTML = pairs.map((p, i) => `
+      <div class="output">
+        <div class="output-head">
+          <h3>${p[0]}</h3>
+          <button class="copy" onclick="copyValue(${i})">Copy</button>
+        </div>
+        <p id="out${i}">${esc(p[1] || '')}</p>
+      </div>
+    `).join('');
+
+    status.textContent =
+      'Done! Review every fact before publishing.';
+
+  } catch {
+    const message = requestErrorMessage || (responseReceived
+      ? 'The marketing kit could not be generated. Please try again.'
+      : 'Could not connect to the AI service. Check your connection and try again.');
+    $('results').innerHTML = `
+      <div class="empty">
+        <p>${esc(message)}</p>
+        <button type="button" class="secondary" onclick="generate()">Try Again</button>
+      </div>
+    `;
+    status.textContent = message;
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate Marketing Kit with Gemini AI';
+  }
+}
+
+// AI PHOTO ANALYSIS
+async function analyzePhotos() {
+  if (!selectedPhotos.length) {
+    alert('Please upload at least one property photo first.');
+    return;
+  }
+
+  const btn = $('analyzeBtn');
+
+  btn.disabled = true;
+  btn.textContent = 'Analyzing Photos…';
+
+  $('photoStatus').textContent =
+    'Uploading photos to Gemini. Analysis may take some time.';
+
+  $('photoAnalysis').innerHTML =
+    '<div class="empty">AI is analyzing your property photos…</div>';
+
+  let responseReceived = false;
+  let requestErrorMessage = '';
+
+  try {
+    const formData = new FormData();
+
+    selectedPhotos.forEach(file => {
+      formData.append('photos', file);
+    });
+
+    formData.append('language', val('language'));
+
+    const response = await fetch('/api/analyze-photo', {
+      method: 'POST',
+      body: formData
+    });
+
+    responseReceived = true;
+
+    if (!response.ok) {
+      requestErrorMessage = isTemporaryGeminiError(response.status)
+        ? temporaryGeminiMessage() + ' Your photos are still selected.'
+        : response.status === 413
+          ? 'Each photo must be 2 MB or smaller. Select smaller files and try again.'
+          : 'Photo analysis could not be completed. Check your photos and try again.';
+      throw new Error('Photo analysis failed.');
+    }
+
+    const data = await response.json();
+    const box = document.createElement('div');
+    box.className = 'analysis-box';
+    box.textContent = data.analysis || 'No analysis was returned.';
+
+    $('photoAnalysis').innerHTML = '';
+    $('photoAnalysis').appendChild(box);
+
+    $('photoStatus').textContent =
+      'Analysis complete. ' + data.photoCount + ' photo(s) analyzed.';
+
+  } catch {
+    const message = requestErrorMessage || (responseReceived
+      ? 'Photo analysis could not be completed. Please try again.'
+      : 'Could not connect to the AI service. Check your connection and try again.');
+    $('photoAnalysis').innerHTML = `
+      <div class="empty">
+        <p>${esc(message)}</p>
+        <button type="button" class="secondary" onclick="analyzePhotos()">Try Again</button>
+      </div>
+    `;
+    $('photoStatus').textContent = message;
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Analyze Property Photos with AI';
+  }
+}
+
+function splitLongCanvasWord(ctx, word, maxWidth) {
+  const chunks = [];
+  let chunk = '';
+  for (const character of word) {
+    if (chunk && ctx.measureText(chunk + character).width > maxWidth) {
+      chunks.push(chunk);
+      chunk = character;
+    } else {
+      chunk += character;
+    }
+  }
+  if (chunk) chunks.push(chunk);
+  return chunks;
+}
+
+function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+  const lines = [];
+  let line = '';
+  for (const word of String(text || '').trim().split(/\s+/).filter(Boolean)) {
+    const pieces = ctx.measureText(word).width > maxWidth
+      ? splitLongCanvasWord(ctx, word, maxWidth)
+      : [word];
+    for (const piece of pieces) {
+      const candidate = line ? line + ' ' + piece : piece;
+      if (ctx.measureText(candidate).width > maxWidth && line) {
+        lines.push(line);
+        line = piece;
+      } else {
+        line = candidate;
+      }
+      if (lines.length === maxLines) break;
+    }
+    if (lines.length === maxLines) break;
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  return lines;
+}
+
+function drawPosterText(ctx, text, x, y, width, maxHeight, options = {}) {
+  if (!text) return y;
+
+  const maxLines = options.maxLines || 2;
+  const maxFont = options.maxFont || 52;
+  const minFont = options.minFont || 30;
+  const weight = options.weight || '400';
+  let fontSize = maxFont;
+  let lines;
+
+  while (fontSize > minFont) {
+    ctx.font = `${weight} ${fontSize}px Arial, sans-serif`;
+    lines = wrapCanvasText(ctx, text, width, maxLines);
+    if (lines.length * fontSize * 1.2 <= maxHeight) break;
+    fontSize -= 2;
+  }
+  ctx.font = `${weight} ${fontSize}px Arial, sans-serif`;
+  lines = wrapCanvasText(ctx, text, width, maxLines);
+  ctx.fillStyle = options.color || '#ffffff';
+  ctx.textAlign = options.align || 'left';
+  ctx.textBaseline = 'top';
+  const lineHeight = Math.round(fontSize * 1.2);
+  lines.forEach((line, index) => {
+    ctx.fillText(line, x, y + index * lineHeight, width);
+  });
+  return y + lines.length * lineHeight;
+}
+
+function drawCoverImage(ctx, img, x, y, width, height) {
+  const scale = Math.max(width / img.width, height / img.height);
+  const sourceWidth = width / scale;
+  const sourceHeight = height / scale;
+  const sx = (img.width - sourceWidth) / 2;
+  const sy = (img.height - sourceHeight) / 2;
+  ctx.drawImage(img, sx, sy, sourceWidth, sourceHeight, x, y, width, height);
+}
+
+function renderPoster(img, d, width, height, formatName) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Your browser could not create the poster canvas.');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  const imageHeight = formatName === 'story'
+    ? height
+    : formatName === 'square'
+      ? height
+      : Math.round(height * 0.56);
+  const panelTop = formatName === 'story'
+    ? height - 740
+    : formatName === 'square'
+      ? 450
+      : imageHeight;
+  const margin = Math.round(width * 0.075);
+  const contentX = formatName === 'square' ? margin + 26 : margin;
+  const contentWidth = width - contentX * 2;
+
+  ctx.fillStyle = '#14284b';
+  ctx.fillRect(0, 0, width, height);
+
+  drawCoverImage(ctx, img, 0, 0, width, imageHeight);
+
+  const fade = ctx.createLinearGradient(
+    0,
+    formatName === 'story' ? height * 0.2 : formatName === 'square' ? height * 0.12 : imageHeight * 0.48,
+    0,
+    imageHeight
+  );
+  fade.addColorStop(0, 'rgba(10,20,38,0)');
+  fade.addColorStop(1, formatName === 'square'
+    ? 'rgba(10,20,38,0.58)'
+    : 'rgba(10,20,38,0.94)');
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, width, imageHeight);
+
+  const titleFont = formatName === 'story' ? 66 : formatName === 'square' ? 58 : 64;
+  const typeY = formatName === 'story'
+    ? 108
+    : formatName === 'square'
+      ? 72
+      : imageHeight - 250;
+  const titleY = formatName === 'story'
+    ? 152
+    : formatName === 'square'
+      ? 116
+      : imageHeight - 210;
+  drawPosterText(ctx, d.type.toUpperCase(), margin, typeY, width - margin * 2, 34, {
+    maxLines: 1, maxFont: 27, minFont: 21, weight: '700', color: '#e4c27a'
+  });
+  drawPosterText(ctx, d.name, margin, titleY, width - margin * 2,
+    formatName === 'story' ? 410 : formatName === 'square' ? 270 : 190, {
+      maxLines: 4, maxFont: formatName === 'story' ? 76 : titleFont,
+      minFont: 34, weight: '700'
+  });
+
+  ctx.fillStyle = formatName === 'square'
+    ? 'rgba(20,40,75,0.97)'
+    : '#14284b';
+  ctx.fillRect(
+    formatName === 'square' ? margin / 2 : 0,
+    panelTop,
+    width - (formatName === 'square' ? margin : 0),
+    height - panelTop
+  );
+  ctx.fillStyle = '#b88a35';
+  ctx.fillRect(
+    formatName === 'square' ? margin / 2 : 0,
+    panelTop,
+    width - (formatName === 'square' ? margin : 0),
+    Math.max(8, Math.round(width * 0.01))
+  );
+  const panelPaddingTop = formatName === 'story' ? 48 : 38;
+  let y = panelTop + panelPaddingTop;
+
+  y = drawPosterText(ctx, d.price, contentX, y, contentWidth, 100, {
+    maxLines: 2, maxFont: 78, minFont: 42, weight: '700', color: '#e4c27a'
+  }) + 18;
+  y = drawPosterText(ctx, d.location, contentX, y, contentWidth, 112, {
+    maxLines: 2, maxFont: 52, minFont: 36, weight: '600'
+  }) + 18;
+
+  const details = [d.bhk, d.area].filter(Boolean).join('  ·  ');
+  if (details) {
+    y = drawPosterText(ctx, details, contentX, y, contentWidth, 70, {
+      maxLines: 2, maxFont: 40, minFont: 30, weight: '600', color: '#e5eaf3'
+    }) + 18;
+  }
+
+  const footerRows = [d.broker, d.phone].filter(Boolean);
+  const footerHeight = footerRows.length ? 48 * footerRows.length : 0;
+  const footerY = Math.max(y + 10, height - footerHeight - Math.round(panelPaddingTop * 0.7));
+  if (footerY + footerHeight > height - 20 || y > height - 30) {
+    throw new Error('There is not enough poster space for all property details. Shorten the property name or optional details and try again.');
+  }
+
+  let footerTextY = footerY;
+  if (d.broker) {
+    drawPosterText(ctx, d.broker, contentX, footerTextY, contentWidth, 46, {
+      maxLines: 1, maxFont: 36, minFont: 25, weight: '700', color: '#e4c27a'
+    });
+    footerTextY += 48;
+  }
+  if (d.phone) {
+    drawPosterText(ctx, d.phone, contentX, footerTextY, contentWidth, 46, {
+      maxLines: 1, maxFont: 38, minFont: 25, weight: '700'
+    });
+  }
+
+  return canvas.toDataURL('image/png');
+}
+
+// GENERATE ALL THREE POSTERS
+async function createAllPosters() {
+  if (!selectedPhotos.length) {
+    alert('Please upload at least one property photo first.');
+    return;
+  }
+
+  const d = getPropertyData();
+
+  if (!d.name || !d.price || !d.location) {
+    alert('Please enter Property Name, Price and Location first.');
+    return;
+  }
+
+  const btn = $('posterBtn');
+  const status = $('posterStatus');
+  let imageUrl = '';
+
+  btn.disabled = true;
+  btn.textContent = 'Generating 3 Posters…';
+
+  status.textContent = 'Preparing all three poster sizes. Please wait.';
+
+  $('posterArea').innerHTML =
+    '<div class="empty">Creating Instagram, Story and Square posters…</div>';
+
+  try {
+    const photo = selectedPhotos[0];
+    imageUrl = URL.createObjectURL(photo);
+    const img = new Image();
+
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('Could not load the selected photo.'));
+      img.src = imageUrl;
+    });
+
+    generatedPosters = [
+      {
+        name: 'Instagram / Facebook Post',
+        file: 'property-instagram-post.png',
+        width: 1080,
+        height: 1350,
+        format: 'portrait'
+      },
+      {
+        name: 'Instagram Story / WhatsApp Status',
+        file: 'property-story-status.png',
+        width: 1080,
+        height: 1920,
+        format: 'story'
+      },
+      {
+        name: 'WhatsApp Square Post',
+        file: 'property-whatsapp-square.png',
+        width: 1080,
+        height: 1080,
+        format: 'square'
+      }
+    ].map(item => ({
+      ...item,
+      dataUrl: renderPoster(
+        img,
+        d,
+        item.width,
+        item.height,
+        item.format
+      )
+    }));
+
+    $('posterArea').innerHTML = `
+      <div class="poster-grid">
+        ${generatedPosters.map((poster, index) => `
+          <div class="poster-card">
+            <h3>${poster.name}</h3>
+            <p class="hint">${poster.width} × ${poster.height} px</p>
+            <img
+              class="poster-preview"
+              src="${poster.dataUrl}"
+              alt="${poster.name}"
+            >
+            <button onclick="downloadPoster(${index})">
+              Download PNG
+            </button>
+          </div>
+        `).join('')}
+      </div>
+      <p class="hint">
+        All three posters have been generated using your original property
+        photograph. Check the details before publishing.
+      </p>
+    `;
+
+    status.textContent =
+      'Success! All 3 poster formats are ready to preview and download.';
+
+  } catch (err) {
+    $('posterArea').innerHTML =
+      '<div class="empty">Poster creation failed: ' +
+      esc(err.message) + '</div>';
+
+    status.textContent = err.message;
+
+  } finally {
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    btn.disabled = false;
+    btn.textContent = 'Generate All 3 Posters';
+  }
+}
+
+// DOWNLOAD INDIVIDUAL POSTER
+function downloadPoster(index) {
+  const poster = generatedPosters[index];
+
+  if (!poster || !poster.dataUrl) {
+    alert('Please generate the posters first.');
+    return;
+  }
+
+  const link = document.createElement('a');
+  link.href = poster.dataUrl;
+  link.download = poster.file;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+// COPY FUNCTIONS
+function copyValue(i) {
+  const el = $('out' + i);
+
+  if (!el) return;
+
+  navigator.clipboard.writeText(el.innerText)
+    .then(() => alert('Copied!'))
+    .catch(() => alert('Please select and copy the text manually.'));
+}
+
+function copyText(id) {
+  $(id).select();
+  document.execCommand('copy');
+  alert('Copied!');
+}
+</script>
+
+<style>
+.video-studio{
+  background:#fff;
+  border:1px solid #dfe5ee;
+  border-radius:16px;
+  padding:18px;
+  margin-top:16px;
+}
+.video-studio h2{
+  color:#14284b;
+  margin:0 0 12px;
+}
+.video-studio canvas{
+  width:100%;
+  max-width:360px;
+  display:block;
+  margin:14px auto;
+  border-radius:12px;
+  background:#14284b;
+}
+.video-studio button{
+  width:100%;
+  background:#b88a35;
+  color:#171717;
+  margin-top:12px;
+}
+.video-studio button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+.video-studio video{
+  display:block;
+  width:100%;
+  max-width:360px;
+  margin:14px auto;
+  border-radius:12px;
+  background:#14284b;
+}
+.video-studio .video-status{
+  font-size:12px;
+  color:#667085;
+  line-height:1.6;
+  white-space:pre-wrap;
+}
+</style>
+
+<section class="card full video-studio">
+  <h2>5. Property Slideshow Video Maker</h2>
+
+  <p class="hint">
+    Create a 15-second, 720 × 1280 HD vertical promotional video from every
+    selected photo, with smooth transitions and property details.
+  </p>
+
+  <div class="pills">
+    <span class="pill">24 FPS · 720 × 1280 HD</span>
+    <span class="pill">VP9 / VP8 · WebM · 5.5 Mbps</span>
+    <span class="pill">15 seconds</span>
+  </div>
+
+  <button id="makeVideoBtn" onclick="makePropertyVideo()">
+    Create 15-Second Property Video
+  </button>
+
+  <p class="video-status" id="videoStatus">
+    Upload property photos above, then click Create Video.
+  </p>
+
+  <canvas id="propertyVideoCanvas"
+          width="720"
+          height="1280"
+          style="display:none"></canvas>
+
+  <video id="propertyVideoPreview"
+         controls
+         playsinline
+         style="display:none"></video>
+
+  <button id="downloadVideoBtn"
+          onclick="downloadPropertyVideo()"
+          style="display:none">
+    Download Property Video (WebM)
+  </button>
+
+  <p class="hint">
+    Video is rendered locally in your browser. The browser reports the
+    finished media duration after recording; encoding and playback support
+    can vary by device.
+  </p>
+</section>
+
+<script>
+let propertyVideoBlob = null;
+let propertyVideoUrl = null;
+let videoGenerating = false;
+let activeVideoStream = null;
+let activeVideoFrameRequest = null;
+let recordingStopRequested = false;
+
+async function makePropertyVideo() {
+  if (videoGenerating) return;
+
+  if (!selectedPhotos || selectedPhotos.length === 0) {
+    alert('Please upload at least one property photo first.');
+    return;
+  }
+
+  const d = getPropertyData();
+
+  if (!d.name || !d.price || !d.location) {
+    alert('Please enter Property Name, Price and Location first.');
+    return;
+  }
+
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+    alert('Your browser does not support video recording. Please use the latest Google Chrome.');
+    return;
+  }
+
+  const canvas = $('propertyVideoCanvas');
+  const ctx = canvas.getContext('2d');
+  const btn = $('makeVideoBtn');
+  const status = $('videoStatus');
+  const preview = $('propertyVideoPreview');
+  const downloadBtn = $('downloadVideoBtn');
+  const width = 720;
+  const height = 1280;
+  const durationMs = 15000;
+  const fps = 24;
+  const frameInterval = 1000 / fps;
+  const recordingPhotos = selectedPhotos.slice();
+  const imageEntries = [];
+  let recorder = null;
+  let chunks = [];
+  let recordingFailure = null;
+  let recordingStopTimer = null;
+  let generationFinished = false;
+  let renderedFrameCount = 0;
+
+  if (!ctx) {
+    status.textContent = 'Your browser could not create the video canvas.';
+    return;
+  }
+
+  canvas.width = width;
+  canvas.height = height;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  btn.disabled = true;
+  btn.textContent = 'Preparing Video…';
+  videoGenerating = true;
+  recordingStopRequested = false;
+  preview.pause();
+  preview.removeAttribute('src');
+  preview.load();
+  preview.style.display = 'none';
+  downloadBtn.style.display = 'none';
+  propertyVideoBlob = null;
+
+  if (propertyVideoUrl) {
+    URL.revokeObjectURL(propertyVideoUrl);
+    propertyVideoUrl = null;
+  }
+
+  status.textContent = 'Loading ' + recordingPhotos.length + ' property photo(s)…';
+
+  function releaseRecordingResources() {
+    if (activeVideoFrameRequest !== null) {
+      cancelAnimationFrame(activeVideoFrameRequest);
+      activeVideoFrameRequest = null;
+    }
+    if (recordingStopTimer !== null) {
+      clearTimeout(recordingStopTimer);
+      recordingStopTimer = null;
+    }
+    if (activeVideoStream) {
+      activeVideoStream.getTracks().forEach(track => track.stop());
+      activeVideoStream = null;
+    }
+    imageEntries.forEach(item => URL.revokeObjectURL(item.url));
+  }
+
+  function finishGeneration() {
+    if (generationFinished) return;
+    generationFinished = true;
+    releaseRecordingResources();
+    btn.disabled = false;
+    btn.textContent = 'Create 15-Second Property Video';
+    videoGenerating = false;
+  }
+
+  function stopRecordingOnce() {
+    if (recordingStopRequested) return;
+    recordingStopRequested = true;
+    if (recorder && recorder.state === 'recording') {
+      try {
+        recorder.stop();
+      } catch (error) {
+        recordingFailure = error instanceof Error
+          ? error
+          : new Error('Video recording could not be stopped.');
+        status.textContent = recordingFailure.message;
+        finishGeneration();
+      }
+    }
+  }
+
+  function failVideoOutput(message) {
+    status.textContent = message;
+    preview.pause();
+    preview.removeAttribute('src');
+    preview.load();
+    preview.style.display = 'none';
+    downloadBtn.style.display = 'none';
+    propertyVideoBlob = null;
+    if (propertyVideoUrl) {
+      URL.revokeObjectURL(propertyVideoUrl);
+      propertyVideoUrl = null;
+    }
+    finishGeneration();
+  }
+
+  try {
+    await Promise.all(recordingPhotos.map(file => new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      const entry = {img, url};
+      imageEntries.push(entry);
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('One of the uploaded photographs could not be loaded.'));
+      img.src = url;
+    })));
+
+    const imageAreaHeight = 820;
+    const panelTop = imageAreaHeight;
+    const margin = 56;
+    const contentWidth = width - margin * 2;
+    const preparedImages = imageEntries.map(item => {
+      const photoCanvas = document.createElement('canvas');
+      photoCanvas.width = width;
+      photoCanvas.height = imageAreaHeight;
+      const photoContext = photoCanvas.getContext('2d');
+      if (!photoContext) throw new Error('Your browser could not prepare the video photographs.');
+      photoContext.imageSmoothingEnabled = true;
+      photoContext.imageSmoothingQuality = 'high';
+      drawVideoCover(photoContext, item.img, 0, 0, width, imageAreaHeight);
+      return {...item, photoCanvas};
+    });
+
+    const imageOverlayCanvas = document.createElement('canvas');
+    imageOverlayCanvas.width = width;
+    imageOverlayCanvas.height = imageAreaHeight;
+    const imageOverlayContext = imageOverlayCanvas.getContext('2d');
+    if (!imageOverlayContext) throw new Error('Your browser could not prepare the video text.');
+    const imageFade = imageOverlayContext.createLinearGradient(0, 505, 0, imageAreaHeight);
+    imageFade.addColorStop(0, 'rgba(10,20,38,0)');
+    imageFade.addColorStop(1, 'rgba(10,20,38,0.96)');
+    imageOverlayContext.fillStyle = imageFade;
+    imageOverlayContext.fillRect(0, 0, width, imageAreaHeight);
+    drawVideoText(imageOverlayContext, d.type.toUpperCase(), margin, 658, contentWidth, 30, {
+      maxLines: 1, maxFont: 22, minFont: 18, weight: '700', color: '#e4c27a'
+    });
+    drawVideoText(imageOverlayContext, d.name, margin, 690, contentWidth, 116, {
+      maxLines: 3, maxFont: 46, minFont: 29, weight: '700'
+    });
+
+    const panelCanvas = document.createElement('canvas');
+    panelCanvas.width = width;
+    panelCanvas.height = height - panelTop;
+    const panelContext = panelCanvas.getContext('2d');
+    if (!panelContext) throw new Error('Your browser could not prepare the video information panel.');
+    panelContext.fillStyle = '#14284b';
+    panelContext.fillRect(0, 0, width, panelCanvas.height);
+    panelContext.fillStyle = '#b88a35';
+    panelContext.fillRect(0, 0, width, 10);
+    let panelTextY = 46;
+    panelTextY = drawVideoText(panelContext, d.price, margin, panelTextY, contentWidth, 76, {
+      maxLines: 2, maxFont: 52, minFont: 30, weight: '700', color: '#e4c27a'
+    }) + 10;
+    panelTextY = drawVideoText(panelContext, d.location, margin, panelTextY, contentWidth, 76, {
+      maxLines: 2, maxFont: 34, minFont: 25, weight: '600'
+    }) + 10;
+    const details = [d.bhk, d.area].filter(Boolean).join('  ·  ');
+    if (details) {
+      panelTextY = drawVideoText(panelContext, details, margin, panelTextY, contentWidth, 52, {
+        maxLines: 2, maxFont: 26, minFont: 20, weight: '600', color: '#e5eaf3'
+      }) + 8;
+    }
+    if (d.broker) {
+      panelTextY = drawVideoText(panelContext, d.broker, margin, panelTextY, contentWidth, 36, {
+        maxLines: 1, maxFont: 24, minFont: 18, weight: '700', color: '#e4c27a'
+      }) + 6;
+    }
+    if (d.phone) {
+      drawVideoText(panelContext, d.phone, margin, panelTextY, contentWidth, 38, {
+        maxLines: 1, maxFont: 26, minFont: 18, weight: '700'
+      });
+    }
+
+    const previewProbe = document.createElement('video');
+    const mimeType = [
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm'
+    ].find(type =>
+      MediaRecorder.isTypeSupported(type) && previewProbe.canPlayType(type) !== ''
+    );
+    if (!mimeType) {
+      throw new Error('This browser cannot record and preview WebM video. Please use the latest Google Chrome.');
+    }
+
+    activeVideoStream = canvas.captureStream(fps);
+
+    recorder = new MediaRecorder(activeVideoStream, {
+      mimeType,
+      videoBitsPerSecond: 5500000
+    });
+
+    recorder.ondataavailable = event => {
+      if (event.data && event.data.size > 0) chunks.push(event.data);
+    };
+
+    recorder.onerror = () => {
+      recordingFailure = new Error('Video recording failed. Please try again in Chrome.');
+      stopRecordingOnce();
+    };
+
+    recorder.onstop = () => {
+      releaseRecordingResources();
+      if (recordingFailure || !chunks.length) {
+        failVideoOutput(recordingFailure
+          ? recordingFailure.message
+          : 'The browser did not produce video data. Please try again.');
+        return;
+      }
+
+      const completedBlob = new Blob(chunks, {type: mimeType});
+      if (
+        completedBlob.size === 0 ||
+        !completedBlob.type.startsWith('video/webm')
+      ) {
+        failVideoOutput('Video recording produced an invalid or empty WebM file. Please try again.');
+        return;
+      }
+
+      propertyVideoBlob = completedBlob;
+      propertyVideoUrl = URL.createObjectURL(propertyVideoBlob);
+      preview.onloadedmetadata = () => {
+        const recordedDuration = preview.duration;
+        if (!Number.isFinite(recordedDuration) || recordedDuration <= 0) {
+          failVideoOutput('The WebM duration could not be verified. No preview or download is available.');
+          return;
+        }
+        const difference = Math.abs(recordedDuration - durationMs / 1000);
+        if (difference > 0.25) {
+          failVideoOutput(
+            'The recorded WebM is ' + recordedDuration.toFixed(2) +
+            ' seconds (target 15.00) and did not meet the 24 FPS target. No preview or download is available; close other tabs and retry.'
+          );
+          return;
+        }
+        const minimumFrameCount = Math.ceil(fps * durationMs / 1000 * 0.95);
+        if (renderedFrameCount < minimumFrameCount) {
+          failVideoOutput(
+            'The browser rendered only ' + renderedFrameCount + ' of about ' +
+            (fps * durationMs / 1000) +
+            ' required frames and could not maintain 24 FPS. Close other tabs and try again.'
+          );
+          return;
+        }
+        preview.style.display = 'block';
+        downloadBtn.style.display = 'block';
+        status.textContent = 'Video ready · ' + recordedDuration.toFixed(2) +
+          ' seconds · 720 × 1280 · ' + mimeType + '. Preview or download the WebM.';
+        finishGeneration();
+      };
+      preview.onerror = () => {
+        failVideoOutput('The recorded WebM could not be decoded for preview. No preview or download is available in this browser.');
+      };
+      preview.src = propertyVideoUrl;
+      preview.load();
+      status.textContent = 'Recording finished. Verifying WebM duration…';
+    };
+
+    function drawFrame(elapsed) {
+      const clampedElapsed = Math.min(elapsed, durationMs);
+      const segmentDuration = durationMs / imageEntries.length;
+      const photoPosition = Math.min(
+        clampedElapsed / segmentDuration,
+        imageEntries.length - 1
+      );
+      const photoIndex = Math.floor(photoPosition);
+      const localProgress = Math.min(photoPosition - photoIndex, 1);
+      const photoProgress = clampedElapsed >= durationMs ? 1 : localProgress;
+      const progress = Math.min(clampedElapsed / durationMs, 1);
+
+      drawVideoPanZoom(ctx, preparedImages[photoIndex].photoCanvas, width, imageAreaHeight, photoProgress, photoIndex);
+      if (photoIndex < imageEntries.length - 1 && localProgress > 0.8) {
+        ctx.globalAlpha = Math.min((localProgress - 0.8) / 0.2, 1);
+        drawVideoPanZoom(
+          ctx,
+          preparedImages[photoIndex + 1].photoCanvas,
+          width, imageAreaHeight,
+          (localProgress - 0.8) / 0.2,
+          photoIndex + 1
+        );
+        ctx.globalAlpha = 1;
+      }
+      ctx.drawImage(imageOverlayCanvas, 0, 0);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillRect(margin, height - 32, contentWidth, 5);
+      ctx.fillStyle = '#b88a35';
+      ctx.fillRect(margin, height - 32, contentWidth * progress, 5);
+      if (recorder && recorder.state === 'recording') renderedFrameCount++;
+    }
+
+    let lastCapturedFrameAt = -frameInterval;
+    function renderLoop(now) {
+      if (!videoGenerating || recordingStopRequested) return;
+      try {
+        const elapsed = Math.min(now - startTime, durationMs);
+        if (elapsed - lastCapturedFrameAt >= frameInterval || elapsed >= durationMs) {
+          drawFrame(elapsed);
+          lastCapturedFrameAt = elapsed;
+          status.textContent = 'Recording video… ' +
+            Math.min(Math.floor(elapsed / durationMs * 100), 100) + '%';
+        }
+
+        if (elapsed >= durationMs) return;
+        activeVideoFrameRequest = requestAnimationFrame(renderLoop);
+      } catch (error) {
+        recordingFailure = error instanceof Error
+          ? error
+          : new Error('Video rendering failed. Please try again.');
+        stopRecordingOnce();
+      }
+    }
+
+    ctx.fillStyle = '#14284b';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(panelCanvas, 0, panelTop);
+    drawFrame(0);
+    recorder.start();
+    const startTime = performance.now();
+    function scheduleStopCheck(delay) {
+      recordingStopTimer = setTimeout(() => {
+        const elapsed = performance.now() - startTime;
+        if (elapsed < durationMs) {
+          scheduleStopCheck(durationMs - elapsed);
+          return;
+        }
+        stopRecordingOnce();
+      }, delay);
+    }
+    scheduleStopCheck(durationMs);
+    activeVideoFrameRequest = requestAnimationFrame(renderLoop);
+  } catch (error) {
+    if (recorder && recorder.state === 'recording') {
+      recordingFailure = error;
+      stopRecordingOnce();
+    } else {
+      if (activeVideoStream) {
+        activeVideoStream.getTracks().forEach(track => track.stop());
+        activeVideoStream = null;
+      }
+      imageEntries.forEach(item => URL.revokeObjectURL(item.url));
+      status.textContent = error.message || 'Video could not be created. Please try again.';
+      finishGeneration();
+    }
+  }
+}
+
+function drawVideoPanZoom(ctx, img, width, height, progress = 0, direction = 0) {
+  const zoom = 1 + Math.max(0, Math.min(progress, 1)) * 0.045;
+  const sourceWidth = width / zoom;
+  const sourceHeight = height / zoom;
+  const horizontalDirection = direction % 2 === 0 ? 1 : -1;
+  const sx = (width - sourceWidth) / 2 +
+    (width - sourceWidth) * progress * 0.035 * horizontalDirection;
+  const sy = (height - sourceHeight) / 2 +
+    (height - sourceHeight) * progress * 0.025;
+  ctx.drawImage(img, sx, sy, sourceWidth, sourceHeight, 0, 0, width, height);
+}
+
+function drawVideoCover(ctx, img, x, y, width, height, progress = 0, direction = 0) {
+  const zoom = 1 + Math.max(0, Math.min(progress, 1)) * 0.045;
+  const scale = Math.max(width / img.width, height / img.height) * zoom;
+
+  const sourceWidth = width / scale;
+  const sourceHeight = height / scale;
+
+  const horizontalDirection = direction % 2 === 0 ? 1 : -1;
+  const sx = (img.width - sourceWidth) / 2 +
+    (img.width - sourceWidth) * progress * 0.035 * horizontalDirection;
+  const sy = (img.height - sourceHeight) / 2 +
+    (img.height - sourceHeight) * progress * 0.025;
+
+  ctx.drawImage(
+    img,
+    sx, sy, sourceWidth, sourceHeight,
+    x, y, width, height
+  );
+}
+
+function drawVideoText(ctx, text, x, y, maxWidth, maxHeight, options = {}) {
+  if (!text) return y;
+  const maxLines = options.maxLines || 2;
+  const maxFont = options.maxFont || 48;
+  const minFont = options.minFont || 28;
+  const weight = options.weight || '400';
+  let fontSize = maxFont;
+  let lines;
+
+  while (fontSize > minFont) {
+    ctx.font = `${weight} ${fontSize}px Arial, sans-serif`;
+    lines = wrapCanvasText(ctx, text, maxWidth, maxLines);
+    if (lines.length * fontSize * 1.2 <= maxHeight) break;
+    fontSize -= 2;
+  }
+  ctx.font = `${weight} ${fontSize}px Arial, sans-serif`;
+  lines = wrapCanvasText(ctx, text, maxWidth, maxLines);
+  ctx.fillStyle = options.color || '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  const lineHeight = Math.round(fontSize * 1.2);
+  lines.forEach((line, index) => {
+    ctx.fillText(line, x, y + index * lineHeight, maxWidth);
+  });
+  return y + lines.length * lineHeight;
+}
+
+function downloadPropertyVideo() {
+  if (!propertyVideoBlob || !propertyVideoUrl) {
+    alert('Please create your video first.');
+    return;
+  }
+
+  const link = document.createElement('a');
+  link.href = propertyVideoUrl;
+  link.download = 'agyan360-property-promo.webm';
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+</script>
+
+</body>
+</html>

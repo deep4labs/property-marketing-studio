@@ -482,7 +482,6 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
     }
     const voiceVolume = Math.max(0.2, Math.min(1.5, Number(req.body.voiceVolume || 1)));
     const musicVolume = Math.max(0.02, Math.min(0.3, Number(req.body.musicVolume || 0.12)));
-    const filterWithOutput = filter + ',format=yuv420p[outv]';
     const audioIndex = count;
     const overlayIndex = count + 1;
     const musicIndex = count + 2;

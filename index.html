@@ -1138,12 +1138,30 @@ function copyText(id) {
 
   <div class="pills">
     <span class="pill">15 FPS · 720 × 1280 HD</span>
-    <span class="pill">VP9 / VP8 · WebM · 5.5 Mbps</span>
+    <span class="pill">MP4 · H.264</span>
     <span class="pill">15 seconds</span>
   </div>
 
+  <div class="voiceover-panel" style="margin:16px 0;padding:14px;border:1px solid #d0d5dd;border-radius:12px;background:#f8fafc">
+    <h3 style="margin:0 0 8px;color:#14284b">AI Hindi Female Voiceover</h3>
+    <p class="hint">Gemini की महिला आवाज़ (Kore) में हिंदी डायलॉग तैयार करें और पहले सुनें।</p>
+    <label for="voiceScript"><strong>हिंदी Voiceover Script</strong></label>
+    <textarea id="voiceScript" rows="4" maxlength="3500" oninput="invalidateVoiceover()" style="width:100%;margin:8px 0;padding:10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="यहाँ अपनी हिंदी वीडियो स्क्रिप्ट लिखें…"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" id="suggestVoiceScriptBtn" onclick="suggestHindiVoiceScript()">Property से Script बनाएं</button>
+      <button type="button" id="generateVoiceBtn" onclick="generateHindiVoice()">महिला आवाज़ बनाएं / Preview</button>
+    </div>
+    <audio id="voicePreview" controls style="display:none;width:100%;margin-top:12px"></audio>
+    <p class="hint" id="voiceStatus" aria-live="polite">पहले Script बनाएं, फिर महिला आवाज़ Generate करें।</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <label>Voice Volume <input id="voiceVolume" type="range" min="0.5" max="1.4" step="0.05" value="1"></label>
+      <label><input id="musicOn" type="checkbox" checked> Soft Background Music</label>
+      <label>Music Volume <input id="musicVolume" type="range" min="0.03" max="0.25" step="0.01" value="0.12"></label>
+    </div>
+  </div>
+
   <button id="makeVideoBtn" onclick="makePropertyVideo()">
-    Create 15-Second Property Video
+    Create 15-Second Property Video with Voice
   </button>
 
   <p class="video-status" id="videoStatus">
@@ -1158,395 +1176,181 @@ function copyText(id) {
   <video id="propertyVideoPreview"
          controls
          playsinline
-         style="display:none"></video>
+         style="display:none;width:100%;max-width:360px;max-height:640px;margin-top:14px;border-radius:12px;background:#101828"></video>
 
   <button id="downloadVideoBtn"
           onclick="downloadPropertyVideo()"
           style="display:none">
-    Download Property Video (WebM)
+    Download Property Video (MP4)
   </button>
 
   <p class="hint">
-    Video is rendered locally in your browser. The browser reports the
-    finished media duration after recording; encoding and playback support
-    can vary by device.
+    Video is generated on the server as an MP4 file. Keep this page open until generation finishes.
   </p>
 </section>
 
 <script>
-let propertyVideoBlob = null;
 let propertyVideoUrl = null;
 let videoGenerating = false;
-let activeVideoStream = null;
-let activeVideoFrameRequest = null;
-let recordingStopRequested = false;
+let voiceoverBlob = null;
+let voiceoverUrl = null;
+
+function invalidateVoiceover() {
+  voiceoverBlob = null;
+  $('voicePreview').pause();
+  $('voicePreview').style.display = 'none';
+  $('voiceStatus').textContent = 'Script बदली गई है। नई आवाज़ Generate करें।';
+}
+
+function suggestHindiVoiceScript() {
+  const d = getPropertyData();
+  const name = d.name || 'आपकी नई प्रॉपर्टी';
+  const price = d.price ? `कीमत ${d.price} है।` : '';
+  const location = d.location ? `यह प्रॉपर्टी ${d.location} में स्थित है।` : '';
+  const details = [d.type, d.bhk, d.area].filter(Boolean).join(', ');
+  const detailsLine = details ? `इसकी खास जानकारी है ${details}।` : '';
+  const contact = d.phone ? `अधिक जानकारी के लिए अभी ${d.phone} पर संपर्क करें।` : 'अधिक जानकारी के लिए हमसे संपर्क करें।';
+  const script = `क्या आप अपने सपनों की प्रॉपर्टी तलाश रहे हैं? मिलिए ${name} से। ${location} ${detailsLine} ${price} सही प्रॉपर्टी चुनने का यह अच्छा अवसर हो सकता है। ${contact}`;
+  $('voiceScript').value = script.replace(/\s+/g, ' ').trim();
+  $('voiceStatus').textContent = 'स्क्रिप्ट तैयार है। चाहें तो इसे एडिट करें, फिर महिला आवाज़ बनाएं।';
+}
+
+async function generateHindiVoice() {
+  const text = $('voiceScript').value.trim();
+  if (text.length < 8) { alert('पहले Voiceover Script लिखें या Property से Script बनाएं।'); return false; }
+  const btn = $('generateVoiceBtn');
+  btn.disabled = true;
+  btn.textContent = 'महिला आवाज़ तैयार हो रही है…';
+  $('voiceStatus').textContent = 'Gemini AI महिला हिंदी आवाज़ बना रहा है। कृपया प्रतीक्षा करें…';
+  try {
+    const response = await fetch('/api/generate-voice', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(payload.error || 'Voice generation failed.');
+    }
+    const blob = await response.blob();
+    if (!blob.size || blob.type !== 'audio/wav') throw new Error('Server ने valid WAV voice नहीं भेजी।');
+    voiceoverBlob = blob;
+    if (voiceoverUrl) URL.revokeObjectURL(voiceoverUrl);
+    voiceoverUrl = URL.createObjectURL(blob);
+    $('voicePreview').src = voiceoverUrl;
+    $('voicePreview').style.display = 'block';
+    $('voicePreview').load();
+    $('voiceStatus').textContent = 'महिला हिंदी आवाज़ तैयार है। Preview सुनें, फिर Final MP4 बनाएं।';
+    return true;
+  } catch (error) {
+    voiceoverBlob = null;
+    $('voiceStatus').textContent = error.message || 'Voice generation failed.';
+    return false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'महिला आवाज़ बनाएं / Preview';
+  }
+}
 
 async function makePropertyVideo() {
   if (videoGenerating) return;
-
   if (!selectedPhotos || selectedPhotos.length === 0) {
     alert('Please upload at least one property photo first.');
     return;
   }
-
-  const d = getPropertyData();
-
-  if (!d.name || !d.price || !d.location) {
-    alert('Please enter Property Name, Price and Location first.');
-    return;
-  }
-
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
-    alert('Your browser does not support video recording. Please use the latest Google Chrome.');
-    return;
-  }
-
-  const canvas = $('propertyVideoCanvas');
-  const ctx = canvas.getContext('2d');
   const btn = $('makeVideoBtn');
   const status = $('videoStatus');
   const preview = $('propertyVideoPreview');
   const downloadBtn = $('downloadVideoBtn');
-  const width = 720;
-  const height = 1280;
-  const durationMs = 15000;
-  const fps = 15;
-  const frameInterval = 1000 / fps;
-  const recordingPhotos = selectedPhotos.slice();
-  const imageEntries = [];
-  let recorder = null;
-  let chunks = [];
-  let recordingFailure = null;
-  let recordingStopTimer = null;
-  let generationFinished = false;
-  let renderedFrameCount = 0;
+  const d = getPropertyData();
 
-  if (!ctx) {
-    status.textContent = 'Your browser could not create the video canvas.';
-    return;
-  }
-
-  canvas.width = width;
-  canvas.height = height;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  btn.disabled = true;
-  btn.textContent = 'Preparing Video…';
   videoGenerating = true;
-  recordingStopRequested = false;
+  btn.disabled = true;
+  btn.textContent = 'Generating MP4…';
+  downloadBtn.style.display = 'none';
+  downloadBtn.disabled = true;
   preview.pause();
   preview.removeAttribute('src');
-  preview.load();
   preview.style.display = 'none';
-  downloadBtn.style.display = 'none';
-  propertyVideoBlob = null;
-
   if (propertyVideoUrl) {
     URL.revokeObjectURL(propertyVideoUrl);
     propertyVideoUrl = null;
   }
-
-  status.textContent = 'Loading ' + recordingPhotos.length + ' property photo(s)…';
-
-  function releaseRecordingResources() {
-    if (activeVideoFrameRequest !== null) {
-      cancelAnimationFrame(activeVideoFrameRequest);
-      activeVideoFrameRequest = null;
-    }
-    if (recordingStopTimer !== null) {
-      clearTimeout(recordingStopTimer);
-      recordingStopTimer = null;
-    }
-    if (activeVideoStream) {
-      activeVideoStream.getTracks().forEach(track => track.stop());
-      activeVideoStream = null;
-    }
-    imageEntries.forEach(item => URL.revokeObjectURL(item.url));
-  }
-
-  function finishGeneration() {
-    if (generationFinished) return;
-    generationFinished = true;
-    releaseRecordingResources();
-    btn.disabled = false;
-    btn.textContent = 'Create 15-Second Property Video';
-    videoGenerating = false;
-  }
-
-  function stopRecordingOnce() {
-    if (recordingStopRequested) return;
-    recordingStopRequested = true;
-    if (recorder && recorder.state === 'recording') {
-      try {
-        recorder.stop();
-      } catch (error) {
-        recordingFailure = error instanceof Error
-          ? error
-          : new Error('Video recording could not be stopped.');
-        status.textContent = recordingFailure.message;
-        finishGeneration();
-      }
-    }
-  }
-
-  function failVideoOutput(message) {
-    status.textContent = message;
-    preview.pause();
-    preview.removeAttribute('src');
-    preview.load();
-    preview.style.display = 'none';
-    downloadBtn.style.display = 'none';
-    propertyVideoBlob = null;
-    if (propertyVideoUrl) {
-      URL.revokeObjectURL(propertyVideoUrl);
-      propertyVideoUrl = null;
-    }
-    finishGeneration();
-  }
+  status.textContent = 'पहले महिला Voiceover जाँचा जा रहा है…';
 
   try {
-    await Promise.all(recordingPhotos.map(file => new Promise((resolve, reject) => {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      const entry = {img, url};
-      imageEntries.push(entry);
-      img.onload = resolve;
-      img.onerror = () => reject(new Error('One of the uploaded photographs could not be loaded.'));
-      img.src = url;
-    })));
-
-    const imageAreaHeight = 820;
-    const panelTop = imageAreaHeight;
-    const margin = 56;
-    const contentWidth = width - margin * 2;
-    const preparedImages = imageEntries.map(item => {
-      const photoCanvas = document.createElement('canvas');
-      photoCanvas.width = width;
-      photoCanvas.height = imageAreaHeight;
-      const photoContext = photoCanvas.getContext('2d');
-      if (!photoContext) throw new Error('Your browser could not prepare the video photographs.');
-      photoContext.imageSmoothingEnabled = true;
-      photoContext.imageSmoothingQuality = 'high';
-      drawVideoCover(photoContext, item.img, 0, 0, width, imageAreaHeight);
-      return {...item, photoCanvas};
+    if (!voiceoverBlob && !$('voiceScript').value.trim()) suggestHindiVoiceScript();
+    if (!voiceoverBlob) {
+      const voiceReady = await generateHindiVoice();
+      if (!voiceReady || !voiceoverBlob) throw new Error('पहले Hindi female voiceover तैयार करें।');
+    }
+    status.textContent = 'Photos और voiceover upload करके MP4 बनाया जा रहा है…';
+    const formData = new FormData();
+    formData.append('voiceover', voiceoverBlob, 'voiceover.wav');
+    formData.append('musicOn', String($('musicOn').checked));
+    formData.append('voiceVolume', $('voiceVolume').value);
+    formData.append('musicVolume', $('musicVolume').value);
+    selectedPhotos.forEach(file => formData.append('photos', file));
+    ['name','type','price','bhk','area','location','broker','phone'].forEach(key => {
+      formData.append(key, String(d[key] || ''));
     });
 
-    const imageOverlayCanvas = document.createElement('canvas');
-    imageOverlayCanvas.width = width;
-    imageOverlayCanvas.height = imageAreaHeight;
-    const imageOverlayContext = imageOverlayCanvas.getContext('2d');
-    if (!imageOverlayContext) throw new Error('Your browser could not prepare the video text.');
-    const imageFade = imageOverlayContext.createLinearGradient(0, 505, 0, imageAreaHeight);
-    imageFade.addColorStop(0, 'rgba(10,20,38,0)');
-    imageFade.addColorStop(1, 'rgba(10,20,38,0.96)');
-    imageOverlayContext.fillStyle = imageFade;
-    imageOverlayContext.fillRect(0, 0, width, imageAreaHeight);
-    drawVideoText(imageOverlayContext, d.type.toUpperCase(), margin, 658, contentWidth, 30, {
-      maxLines: 1, maxFont: 22, minFont: 18, weight: '700', color: '#e4c27a'
+    const response = await fetch('/api/create-video', {
+      method: 'POST',
+      body: formData
     });
-    drawVideoText(imageOverlayContext, d.name, margin, 690, contentWidth, 116, {
-      maxLines: 3, maxFont: 46, minFont: 29, weight: '700'
-    });
-
-    const panelCanvas = document.createElement('canvas');
-    panelCanvas.width = width;
-    panelCanvas.height = height - panelTop;
-    const panelContext = panelCanvas.getContext('2d');
-    if (!panelContext) throw new Error('Your browser could not prepare the video information panel.');
-    panelContext.fillStyle = '#14284b';
-    panelContext.fillRect(0, 0, width, panelCanvas.height);
-    panelContext.fillStyle = '#b88a35';
-    panelContext.fillRect(0, 0, width, 10);
-    let panelTextY = 46;
-    panelTextY = drawVideoText(panelContext, d.price, margin, panelTextY, contentWidth, 76, {
-      maxLines: 2, maxFont: 52, minFont: 30, weight: '700', color: '#e4c27a'
-    }) + 10;
-    panelTextY = drawVideoText(panelContext, d.location, margin, panelTextY, contentWidth, 76, {
-      maxLines: 2, maxFont: 34, minFont: 25, weight: '600'
-    }) + 10;
-    const details = [d.bhk, d.area].filter(Boolean).join('  ·  ');
-    if (details) {
-      panelTextY = drawVideoText(panelContext, details, margin, panelTextY, contentWidth, 52, {
-        maxLines: 2, maxFont: 26, minFont: 20, weight: '600', color: '#e5eaf3'
-      }) + 8;
-    }
-    if (d.broker) {
-      panelTextY = drawVideoText(panelContext, d.broker, margin, panelTextY, contentWidth, 36, {
-        maxLines: 1, maxFont: 24, minFont: 18, weight: '700', color: '#e4c27a'
-      }) + 6;
-    }
-    if (d.phone) {
-      drawVideoText(panelContext, d.phone, margin, panelTextY, contentWidth, 38, {
-        maxLines: 1, maxFont: 26, minFont: 18, weight: '700'
-      });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(payload.error || 'The MP4 video could not be generated.');
     }
 
-    const previewProbe = document.createElement('video');
-    const mimeType = [
-      'video/webm;codecs=vp8',
-      'video/webm;codecs=vp9',
-      'video/webm'
-    ].find(type =>
-      MediaRecorder.isTypeSupported(type) && previewProbe.canPlayType(type) !== ''
-    );
-    if (!mimeType) {
-      throw new Error('This browser cannot record and preview WebM video. Please use the latest Google Chrome.');
+    const blob = await response.blob();
+    if (!blob.size || (blob.type && !blob.type.includes('video/mp4'))) {
+      throw new Error('Server returned an invalid MP4 file. Please try again.');
     }
-
-    activeVideoStream = canvas.captureStream(fps);
-
-    recorder = new MediaRecorder(activeVideoStream, {
-      mimeType,
-      videoBitsPerSecond: 3500000
-    });
-
-    recorder.ondataavailable = event => {
-      if (event.data && event.data.size > 0) chunks.push(event.data);
-    };
-
-    recorder.onerror = () => {
-      recordingFailure = new Error('Video recording failed. Please try again in Chrome.');
-      stopRecordingOnce();
-    };
-
-    recorder.onstop = () => {
-      releaseRecordingResources();
-      if (recordingFailure || !chunks.length) {
-        failVideoOutput(recordingFailure
-          ? recordingFailure.message
-          : 'The browser did not produce video data. Please try again.');
+    propertyVideoUrl = URL.createObjectURL(blob);
+    preview.src = propertyVideoUrl;
+    preview.style.display = 'block';
+    preview.onloadedmetadata = () => {
+      if (!Number.isFinite(preview.duration) || preview.duration < 14.5 || preview.duration > 15.5) {
+        status.textContent = 'MP4 received, but its duration could not be verified as 15 seconds. Download is disabled.';
+        downloadBtn.style.display = 'none';
+        downloadBtn.disabled = true;
         return;
       }
-
-      const completedBlob = new Blob(chunks, {type: mimeType});
-      if (
-        completedBlob.size === 0 ||
-        !completedBlob.type.startsWith('video/webm')
-      ) {
-        failVideoOutput('Video recording produced an invalid or empty WebM file. Please try again.');
-        return;
-      }
-
-      propertyVideoBlob = completedBlob;
-      propertyVideoUrl = URL.createObjectURL(propertyVideoBlob);
-      preview.onloadedmetadata = () => {
-        const recordedDuration = preview.duration;
-        if (!Number.isFinite(recordedDuration) || recordedDuration <= 0) {
-          failVideoOutput('The WebM duration could not be verified. No preview or download is available.');
-          return;
-        }
-        const difference = Math.abs(recordedDuration - durationMs / 1000);
-        if (difference > 1.0) {
-          failVideoOutput(
-            'The recorded WebM is ' + recordedDuration.toFixed(2) +
-            ' seconds (target 15.00). The browser could not complete the recording reliably. Please try again.'
-          );
-          return;
-        }
-        // Do not reject a valid 15-second recording just because requestAnimationFrame
-        // skipped drawing some frames on a busy or mobile browser. Duration and WebM
-        // validity are the meaningful checks; a lower frame count only reduces smoothness.
-        preview.style.display = 'block';
-        downloadBtn.style.display = 'block';
-        status.textContent = 'Video ready · ' + recordedDuration.toFixed(2) +
-          ' seconds · 720 × 1280 · ' + mimeType + '. Preview or download the WebM.';
-        finishGeneration();
-      };
-      preview.onerror = () => {
-        failVideoOutput('The recorded WebM could not be decoded for preview. No preview or download is available in this browser.');
-      };
-      preview.src = propertyVideoUrl;
-      preview.load();
-      status.textContent = 'Recording finished. Verifying WebM duration…';
+      status.textContent = 'MP4 ready · ' + preview.duration.toFixed(2) + ' seconds · 720 × 1280. Preview it or download below.';
+      downloadBtn.disabled = false;
+      downloadBtn.style.display = 'block';
     };
-
-    function drawFrame(elapsed) {
-      const clampedElapsed = Math.min(elapsed, durationMs);
-      const segmentDuration = durationMs / imageEntries.length;
-      const photoPosition = Math.min(
-        clampedElapsed / segmentDuration,
-        imageEntries.length - 1
-      );
-      const photoIndex = Math.floor(photoPosition);
-      const localProgress = Math.min(photoPosition - photoIndex, 1);
-      const photoProgress = clampedElapsed >= durationMs ? 1 : localProgress;
-      const progress = Math.min(clampedElapsed / durationMs, 1);
-
-      drawVideoPanZoom(ctx, preparedImages[photoIndex].photoCanvas, width, imageAreaHeight, photoProgress, photoIndex);
-      if (photoIndex < imageEntries.length - 1 && localProgress > 0.8) {
-        ctx.globalAlpha = Math.min((localProgress - 0.8) / 0.2, 1);
-        drawVideoPanZoom(
-          ctx,
-          preparedImages[photoIndex + 1].photoCanvas,
-          width, imageAreaHeight,
-          (localProgress - 0.8) / 0.2,
-          photoIndex + 1
-        );
-        ctx.globalAlpha = 1;
-      }
-      ctx.drawImage(imageOverlayCanvas, 0, 0);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.25)';
-      ctx.fillRect(margin, height - 32, contentWidth, 5);
-      ctx.fillStyle = '#b88a35';
-      ctx.fillRect(margin, height - 32, contentWidth * progress, 5);
-      if (recorder && recorder.state === 'recording') renderedFrameCount++;
-    }
-
-    let lastCapturedFrameAt = -frameInterval;
-    function renderLoop(now) {
-      if (!videoGenerating || recordingStopRequested) return;
-      try {
-        const elapsed = Math.min(now - startTime, durationMs);
-        if (elapsed - lastCapturedFrameAt >= frameInterval || elapsed >= durationMs) {
-          drawFrame(elapsed);
-          lastCapturedFrameAt = elapsed;
-          status.textContent = 'Recording video… ' +
-            Math.min(Math.floor(elapsed / durationMs * 100), 100) + '%';
-        }
-
-        if (elapsed >= durationMs) return;
-        activeVideoFrameRequest = requestAnimationFrame(renderLoop);
-      } catch (error) {
-        recordingFailure = error instanceof Error
-          ? error
-          : new Error('Video rendering failed. Please try again.');
-        stopRecordingOnce();
-      }
-    }
-
-    ctx.fillStyle = '#14284b';
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(panelCanvas, 0, panelTop);
-    drawFrame(0);
-    recorder.start();
-    const startTime = performance.now();
-    function scheduleStopCheck(delay) {
-      recordingStopTimer = setTimeout(() => {
-        const elapsed = performance.now() - startTime;
-        if (elapsed < durationMs) {
-          scheduleStopCheck(durationMs - elapsed);
-          return;
-        }
-        stopRecordingOnce();
-      }, delay);
-    }
-    scheduleStopCheck(durationMs);
-    activeVideoFrameRequest = requestAnimationFrame(renderLoop);
+    preview.onerror = () => {
+      status.textContent = 'The MP4 was created, but this browser could not preview it. Please try Chrome.';
+      downloadBtn.disabled = false;
+      downloadBtn.style.display = 'block';
+    };
+    preview.load();
+    status.textContent = 'MP4 generated. Checking video duration…';
   } catch (error) {
-    if (recorder && recorder.state === 'recording') {
-      recordingFailure = error;
-      stopRecordingOnce();
-    } else {
-      if (activeVideoStream) {
-        activeVideoStream.getTracks().forEach(track => track.stop());
-        activeVideoStream = null;
-      }
-      imageEntries.forEach(item => URL.revokeObjectURL(item.url));
-      status.textContent = error.message || 'Video could not be created. Please try again.';
-      finishGeneration();
-    }
+    status.textContent = error.message || 'Video generation failed. Please try again.';
+    preview.style.display = 'none';
+    downloadBtn.style.display = 'none';
+    downloadBtn.disabled = true;
+  } finally {
+    videoGenerating = false;
+    btn.disabled = false;
+    btn.textContent = 'Create 15-Second Property Video with Voice';
   }
+}
+
+function downloadPropertyVideo() {
+  if (!propertyVideoUrl || $('downloadVideoBtn').disabled) {
+    alert('Please create and verify the video first.');
+    return;
+  }
+  const link = document.createElement('a');
+  link.href = propertyVideoUrl;
+  link.download = 'agyan360-property-promo.mp4';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 }
 
 function drawVideoPanZoom(ctx, img, width, height, progress = 0, direction = 0) {
@@ -1608,20 +1412,6 @@ function drawVideoText(ctx, text, x, y, maxWidth, maxHeight, options = {}) {
   return y + lines.length * lineHeight;
 }
 
-function downloadPropertyVideo() {
-  if (!propertyVideoBlob || !propertyVideoUrl) {
-    alert('Please create your video first.');
-    return;
-  }
-
-  const link = document.createElement('a');
-  link.href = propertyVideoUrl;
-  link.download = 'agyan360-property-promo.webm';
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-}
 </script>
 
 </body>

@@ -49,7 +49,8 @@ app.set('trust proxy', 1);
 const rateBuckets = new Map();
 function rateLimit({ windowMs, max, message = 'बहुत अधिक प्रयास हुए हैं। कुछ देर बाद फिर कोशिश करें।' }) {
   return (req, res, next) => {
-    const key = `${req.ip || req.socket.remoteAddress || 'unknown'}:${req.path}`;
+    const routeKey = req.path.startsWith('/share/') ? '/share/:token' : req.path;
+    const key = `${req.ip || req.socket.remoteAddress || 'unknown'}:${routeKey}`;
     const now = Date.now();
     let bucket = rateBuckets.get(key);
     if (!bucket || bucket.resetAt <= now) bucket = { count: 0, resetAt: now + windowMs };
@@ -185,11 +186,11 @@ const safeEqual = (a, b) => {
 app.get('/login', (_req, res) => {
   res.type('html').send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>अGyan360 Login</title><body style="font-family:Arial,sans-serif;background:#f4f6fa;color:#14284b;display:grid;place-items:center;min-height:90vh"><main style="background:white;padding:28px;border-radius:16px;width:min(90%,380px);box-shadow:0 4px 24px #14284b18"><h2>अGyan360</h2><p>मुख्य वेबसाइट खोलने के लिए Admin Password डालें।</p><input id="password" type="password" autocomplete="current-password" placeholder="Admin Password" style="width:100%;padding:12px;box-sizing:border-box;border:1px solid #ccd4e0;border-radius:8px"><button id="go" style="margin-top:14px;width:100%;padding:12px;background:#b88a35;border:0;border-radius:8px;font-weight:bold">Login</button><p id="msg" role="status"></p></main><script>document.getElementById('go').onclick=async()=>{const b=document.getElementById('go'),m=document.getElementById('msg');b.disabled=true;m.textContent='जाँच हो रही है…';try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});const d=await r.json();if(!r.ok)throw Error(d.error||'Login failed');location.href='/';}catch(e){m.textContent=e.message;}finally{b.disabled=false;}};document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('go').click()});</script></body></html>`);
 });
-app.post('/api/admin/login', (req, res) => {
+app.post('/api/admin/login', rateLimit({windowMs:15*60*1000,max:8,message:'बहुत अधिक Login प्रयास हुए हैं। 15 मिनट बाद कोशिश करें।'}), sameOriginOnly, (req, res) => {
   const supplied = String(req.body?.password || '');
   if (!ADMIN_TOKEN || !safeEqual(supplied, ADMIN_TOKEN)) return res.status(401).json({ error: 'गलत Admin Password। फिर प्रयास करें।' });
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `agyan360_owner=${ownerCookieValue()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}`);
+  res.setHeader('Set-Cookie', `agyan360_owner=${ownerCookieValue()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${secure}`);
   return res.json({ success: true });
 });
 
@@ -473,6 +474,6 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
   }
 });
 
-app.get('/health', (_req, res) => res.json({ ok: true, primaryModel: PRIMARY_MODEL, fallbackModel: FALLBACK_MODEL, video: 'server-side MP4 with AAC audio', ttsModel: process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }));
+app.get('/health', (_req, res) => res.json({ ok: true }));
 
 app.listen(PORT, () => console.log(`Property Marketing Studio running on http://localhost:${PORT}`));

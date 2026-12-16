@@ -120,7 +120,7 @@ app.post('/api/admin/session', rateLimit({windowMs:15*60*1000,max:8,message:'ब
   res.setHeader('Set-Cookie', `agyan360_admin=${token}; ${adminSessionCookie}${req.secure ? '; Secure' : ''}`);
   return res.json({ success: true });
 });
-app.post('/api/admin/session/logout', sameOriginOnly, (_req, res) => {
+app.post('/api/admin/session/logout', sameOriginOnly, (req, res) => {
   res.setHeader('Set-Cookie', `agyan360_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${req.secure ? '; Secure' : ''}`);
   return res.json({ success: true });
 });
@@ -166,7 +166,7 @@ app.get('/share/:token', rateLimit({windowMs:60*1000,max:30}), async (req, res) 
     if (allowed !== true) return sendAccessDenied(res, 'इस साझा लिंक की 25 विज़िटर सेशन की सीमा पूरी हो चुकी है।');
     const secure = req.secure ? '; Secure' : '';
     res.setHeader('Set-Cookie', [
-      `agyan360_visitor=${encodeURIComponent(visitorId)}; ${cookieOptions}`,
+      `agyan360_visitor=${encodeURIComponent(visitorId)}; ${cookieOptions}${secure}`,
       `agyan360_access=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${secure}`
     ]);
     return res.redirect('/');

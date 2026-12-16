@@ -5,7 +5,8 @@ import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs/promises';
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
 import { fileURLToPath } from 'node:url';
 
 let ffmpegPath = process.env.FFMPEG_PATH || 'ffmpeg';
@@ -24,6 +25,112 @@ const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 
 app.use(express.json({ limit: '100kb' }));
+
+// SHARED-LINK ACCESS CONTROL (Supabase-backed; no local-file counters)
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
+const APP_BASE_URL = (process.env.APP_BASE_URL || '').replace(/\/$/, '');
+const supabase = SUPABASE_URL && SUPABASE_SECRET_KEY
+  ? createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+  : null;
+const hashToken = value => createHash('sha256').update(value).digest('hex');
+const readCookie = (req, name) => {
+  const raw = req.headers.cookie || '';
+  const item = raw.split(';').map(v => v.trim()).find(v => v.startsWith(`${name}=`));
+  return item ? decodeURIComponent(item.slice(name.length + 1)) : '';
+};
+const cookieOptions = `Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`;
+const sendAccessDenied = (res, message = 'यह साझा लिंक बंद है या इसकी समय-सीमा समाप्त हो गई है।') =>
+  res.status(403).type('html').send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>अGyan360</title><body style="font-family:Arial,sans-serif;text-align:center;padding:12vh 20px;color:#14284b"><h2>अGyan360</h2><p>${message}</p></body></html>`);
+
+// Admin: POST /api/admin/access to issue a fresh 3-day / 25-session link.
+app.post('/api/admin/access', async (req, res) => {
+  const supplied = String(req.get('x-admin-token') || '');
+  if (!ADMIN_TOKEN || supplied.length !== ADMIN_TOKEN.length || !timingSafeEqual(Buffer.from(supplied), Buffer.from(ADMIN_TOKEN)))
+    return res.status(401).json({ error: 'Admin authentication failed.' });
+  if (!supabase) return res.status(503).json({ error: 'Supabase environment variables are not configured.' });
+  try {
+    const token = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    const { error } = await supabase.from('shared_access').insert({ token_hash: hashToken(token), expires_at: expiresAt, max_visitors: 25, visitor_count: 0, is_active: true });
+    if (error) throw error;
+    const base = APP_BASE_URL || `${req.protocol}://${req.get('host')}`;
+    return res.json({ success: true, shareUrl: `${base}/share/${token}`, expiresAt, maxVisitors: 25 });
+  } catch (error) {
+    console.error('Could not issue shared link:', error.message);
+    return res.status(500).json({ error: 'Could not create the shared link. Check Supabase configuration and table columns.' });
+  }
+});
+
+// Admin: POST /api/admin/access/close with JSON { "token": "..." } to close a link.
+app.post('/api/admin/access/close', async (req, res) => {
+  const supplied = String(req.get('x-admin-token') || '');
+  if (!ADMIN_TOKEN || supplied.length !== ADMIN_TOKEN.length || !timingSafeEqual(Buffer.from(supplied), Buffer.from(ADMIN_TOKEN)))
+    return res.status(401).json({ error: 'Admin authentication failed.' });
+  if (!supabase) return res.status(503).json({ error: 'Supabase environment variables are not configured.' });
+  const token = String(req.body?.token || '');
+  if (!token) return res.status(400).json({ error: 'Shared token is required.' });
+  const { error } = await supabase.from('shared_access').update({ is_active: false }).eq('token_hash', hashToken(token));
+  if (error) return res.status(500).json({ error: 'Could not close the shared link.' });
+  return res.json({ success: true });
+});
+
+// Simple admin page for issuing and closing links without a separate API tool.
+app.get('/admin', (_req, res) => {
+  res.type('html').send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>अGyan360 Access Admin</title><body style="font-family:Arial,sans-serif;max-width:560px;margin:40px auto;padding:20px;color:#14284b"><h2>अGyan360 — Shared Link Admin</h2><p>Admin token डालें। इसे किसी के साथ साझा न करें।</p><input id="key" type="password" placeholder="ADMIN_TOKEN" style="width:100%;padding:12px;box-sizing:border-box"><button id="make" style="margin:14px 0;padding:12px 18px">नया 3 दिन / 25 विज़िटर लिंक बनाएँ</button><div id="out" style="overflow-wrap:anywhere"></div><hr><h3>मौजूदा लिंक बंद करें</h3><input id="share" placeholder="Share link या token" style="width:100%;padding:12px;box-sizing:border-box"><button id="close" style="margin-top:12px;padding:12px 18px">लिंक बंद करें</button><p id="status"></p><script>
+const key=()=>document.getElementById('key').value;
+document.getElementById('make').onclick=async()=>{const o=document.getElementById('out');o.textContent='बना रहे हैं…';try{const r=await fetch('/api/admin/access',{method:'POST',headers:{'x-admin-token':key()}});const d=await r.json();if(!r.ok)throw Error(d.error||'Error');o.innerHTML='<p><b>नया लिंक तैयार है:</b></p><p><a href="'+d.shareUrl+'">'+d.shareUrl+'</a></p><p>समाप्ति: '+new Date(d.expiresAt).toLocaleString()+' | अधिकतम 25 विज़िटर सेशन</p>'; }catch(e){o.textContent=e.message;}};
+document.getElementById('close').onclick=async()=>{const raw=document.getElementById('share').value.trim();const token=raw.includes('/share/')?raw.split('/share/').pop().split(/[?#]/)[0]:raw;const s=document.getElementById('status');s.textContent='बंद कर रहे हैं…';try{const r=await fetch('/api/admin/access/close',{method:'POST',headers:{'Content-Type':'application/json','x-admin-token':key()},body:JSON.stringify({token})});const d=await r.json();if(!r.ok)throw Error(d.error||'Error');s.textContent='लिंक बंद कर दिया गया।';}catch(e){s.textContent=e.message;}};
+</script></body></html>`);
+});
+
+// Visiting /share/:token registers one browser session. Refreshes reuse its cookie.
+app.get('/share/:token', async (req, res) => {
+  if (!supabase) return res.status(503).send('Access control is not configured.');
+  const token = String(req.params.token || '');
+  if (token.length < 30 || token.length > 100) return sendAccessDenied(res);
+  try {
+    const tokenHash = hashToken(token);
+    const { data: access, error } = await supabase.from('shared_access').select('id,expires_at,max_visitors,visitor_count,is_active').eq('token_hash', tokenHash).maybeSingle();
+    if (error || !access || !access.is_active || new Date(access.expires_at).getTime() <= Date.now()) return sendAccessDenied(res);
+    let visitorId = readCookie(req, 'agyan360_visitor');
+    if (!/^[0-9a-f-]{36}$/i.test(visitorId)) visitorId = randomUUID();
+    const { data: allowed, error: rpcError } = await supabase.rpc('register_access_visitor', { p_access_id: access.id, p_visitor_id: visitorId });
+    if (rpcError) throw rpcError;
+    if (allowed !== true) return sendAccessDenied(res, 'इस साझा लिंक की 25 विज़िटर सेशन की सीमा पूरी हो चुकी है।');
+    const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+    res.setHeader('Set-Cookie', `agyan360_visitor=${encodeURIComponent(visitorId)}; ${cookieOptions}`);
+    res.setHeader('Set-Cookie', [
+      `agyan360_visitor=${encodeURIComponent(visitorId)}; ${cookieOptions}`,
+      `agyan360_access=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${secure}`
+    ]);
+    return res.redirect('/');
+  } catch (error) {
+    console.error('Shared-link validation failed:', error.message);
+    return res.status(503).send('अभी लिंक की जाँच नहीं हो सकी। कृपया बाद में प्रयास करें।');
+  }
+});
+
+// Gate the app and its APIs; health check and the share-entry route remain public.
+app.use(async (req, res, next) => {
+  if (req.path === '/health' || req.path === '/admin' || req.path.startsWith('/share/') || req.path.startsWith('/api/admin/access')) return next();
+  if (!supabase) return sendAccessDenied(res, 'वेबसाइट का साझा-लिंक एक्सेस अभी कॉन्फ़िगर नहीं है।');
+  const token = readCookie(req, 'agyan360_access');
+  const visitorId = readCookie(req, 'agyan360_visitor');
+  if (!token || !visitorId) return sendAccessDenied(res, 'इस वेबसाइट को खोलने के लिए वैध साझा लिंक की आवश्यकता है।');
+  try {
+    const { data: access, error } = await supabase.from('shared_access').select('id,expires_at,is_active').eq('token_hash', hashToken(token)).maybeSingle();
+    if (error || !access || !access.is_active || new Date(access.expires_at).getTime() <= Date.now()) return sendAccessDenied(res);
+    const { data: visitor, error: visitorError } = await supabase.from('access_visitors').select('id').eq('access_id', access.id).eq('visitor_id', visitorId).maybeSingle();
+    if (visitorError || !visitor) return sendAccessDenied(res);
+    return next();
+  } catch (error) {
+    console.error('Access gate failed:', error.message);
+    return res.status(503).send('अभी एक्सेस सत्यापित नहीं हो सका।');
+  }
+});
+
 app.use(express.static(__dirname));
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

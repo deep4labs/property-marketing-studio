@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID, randomBytes, createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 let ffmpegPath = process.env.FFMPEG_PATH || 'ffmpeg';
 try {
@@ -451,18 +452,21 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
     const details = escapeDrawText([req.body.type, req.body.bhk, req.body.area].filter(Boolean).join(' | '));
     const broker = escapeDrawText(req.body.broker || '');
     const phone = escapeDrawText(req.body.phone || '');
-    let filter = `${filters.join(';')};${concatInputs}concat=n=${count}:v=1:a=0,drawbox=x=0:y=930:w=720:h=350:color=0x14284b@0.96:t=fill`;
+    const xmlText = value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
     const textLayers = [
-      { text: propertyName, y: 965, size: 42, color: 'white' },
-      { text: price, y: 1030, size: 38, color: '0xE4C27A' },
-      { text: location, y: 1095, size: 30, color: 'white' },
-      { text: details, y: 1150, size: 25, color: '0xE5EAF3' },
-      { text: broker, y: 1200, size: 23, color: '0xE4C27A' },
-      { text: phone, y: 1240, size: 24, color: 'white' }
+      { text: propertyName, y: 965, size: 42, color: '#ffffff' },
+      { text: price, y: 1030, size: 38, color: '#E4C27A' },
+      { text: location, y: 1095, size: 30, color: '#ffffff' },
+      { text: details, y: 1150, size: 25, color: '#E5EAF3' },
+      { text: broker, y: 1200, size: 23, color: '#E4C27A' },
+      { text: phone, y: 1240, size: 24, color: '#ffffff' }
     ];
-    for (const layer of textLayers) {
-      if (layer.text) filter += `,drawtext=text='${layer.text}':x=42:y=${layer.y}:fontsize=${layer.size}:fontcolor=${layer.color}:shadowcolor=black@0.35:shadowx=1:shadowy=1`;
-    }
+    const svgText = textLayers.filter(layer => layer.text).map(layer =>
+      `<text x="42" y="${layer.y}" font-family="Arial, sans-serif" font-size="${layer.size}" font-weight="600" fill="${layer.color}" stroke="#14284b" stroke-width="1" paint-order="stroke">${xmlText(layer.text)}</text>`
+    ).join('');
+    const overlaySvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280"><rect x="0" y="930" width="720" height="350" fill="#14284b" fill-opacity="0.96"/>${svgText}</svg>`);
+    const overlayPath = path.join(tempDir, 'text-overlay.png');
+    await sharp(overlaySvg).png().toFile(overlayPath);
     const voicePath = path.join(tempDir, 'voiceover.wav');
     await fs.writeFile(voicePath, voiceFile.buffer);
     let musicOn = String(req.body.musicOn ?? 'true') !== 'false';
@@ -484,9 +488,16 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
       ? `;[${audioIndex}:a]volume=${voiceVolume},apad,atrim=0:15[voice];[${audioIndex + 1}:a]volume=${musicVolume},atrim=0:15[music];[voice][music]amix=inputs=2:duration=longest:dropout_transition=1,atrim=0:15,aresample=44100[aout]`
       : `;[${audioIndex}:a]volume=${voiceVolume},apad,atrim=0:15,aresample=44100[aout]`;
     const outputPath = path.join(tempDir, 'agyan360-property-promo.mp4');
-    const args = ['-hide_banner', '-loglevel', 'error', '-y', ...inputArgs, '-i', voicePath];
+    const args = ['-hide_banner', '-loglevel', 'error', '-y', ...inputArgs, '-i', voicePath, '-loop', '1', '-framerate', '15', '-t', '15', '-i', overlayPath];
     if (musicOn) args.push('-stream_loop', '-1', '-i', musicPath);
-    args.push('-filter_complex', filterWithOutput + audioFilters, '-map', '[outv]', '-map', '[aout]', '-t', '15', '-r', '15', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', outputPath);
+    const overlayIndex = count + 1;
+    const musicIndex = count + 2;
+    const videoFilter = `${filters.join(';')};${concatInputs}concat=n=${count}:v=1:a=0[base];[base][${overlayIndex}:v]overlay=0:0:shortest=1,format=yuv420p[outv]`;
+    const adjustedAudioFilters = musicOn
+      ? `;${count}:a]volume=${voiceVolume},apad,atrim=0:15[voice];[${musicIndex}:a]volume=${musicVolume},atrim=0:15[music];[voice][music]amix=inputs=2:duration=longest:dropout_transition=1,atrim=0:15,aresample=44100[aout]`.replace(/^;/, `;${count}:`)
+      : `;${count}:a]volume=${voiceVolume},apad,atrim=0:15,aresample=44100[aout]`.replace(/^;/, `;${count}:`);
+    const fullFilter = videoFilter + adjustedAudioFilters;
+    args.push('-filter_complex', fullFilter, '-map', '[outv]', '-map', '[aout]', '-t', '15', '-r', '15', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', outputPath);
     await runFfmpeg(args);
     const stat = await fs.stat(outputPath);
     if (stat.size < 10000) throw new Error('Generated MP4 file is unexpectedly small.');

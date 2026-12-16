@@ -100,7 +100,6 @@ app.get('/share/:token', async (req, res) => {
     if (rpcError) throw rpcError;
     if (allowed !== true) return sendAccessDenied(res, 'इस साझा लिंक की 25 विज़िटर सेशन की सीमा पूरी हो चुकी है।');
     const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-    res.setHeader('Set-Cookie', `agyan360_visitor=${encodeURIComponent(visitorId)}; ${cookieOptions}`);
     res.setHeader('Set-Cookie', [
       `agyan360_visitor=${encodeURIComponent(visitorId)}; ${cookieOptions}`,
       `agyan360_access=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${secure}`
@@ -117,13 +116,24 @@ app.use(async (req, res, next) => {
   if (req.path === '/health' || req.path === '/admin' || req.path.startsWith('/share/') || req.path.startsWith('/api/admin/access')) return next();
   if (!supabase) return sendAccessDenied(res, 'वेबसाइट का साझा-लिंक एक्सेस अभी कॉन्फ़िगर नहीं है।');
   const token = readCookie(req, 'agyan360_access');
-  const visitorId = readCookie(req, 'agyan360_visitor');
-  if (!token || !visitorId) return sendAccessDenied(res, 'इस वेबसाइट को खोलने के लिए वैध साझा लिंक की आवश्यकता है।');
+  let visitorId = readCookie(req, 'agyan360_visitor');
+  if (!token) return sendAccessDenied(res, 'इस वेबसाइट को खोलने के लिए वैध साझा लिंक की आवश्यकता है।');
   try {
     const { data: access, error } = await supabase.from('shared_access').select('id,expires_at,is_active').eq('token_hash', hashToken(token)).maybeSingle();
     if (error || !access || !access.is_active || new Date(access.expires_at).getTime() <= Date.now()) return sendAccessDenied(res);
-    const { data: visitor, error: visitorError } = await supabase.from('access_visitors').select('id').eq('access_id', access.id).eq('visitor_id', visitorId).maybeSingle();
-    if (visitorError || !visitor) return sendAccessDenied(res);
+
+    // Recover gracefully if the browser retained the access cookie but lost the visitor cookie.
+    if (!/^[0-9a-f-]{36}$/i.test(visitorId)) {
+      visitorId = randomUUID();
+      const { data: allowed, error: rpcError } = await supabase.rpc('register_access_visitor', { p_access_id: access.id, p_visitor_id: visitorId });
+      if (rpcError) throw rpcError;
+      if (allowed !== true) return sendAccessDenied(res, 'इस साझा लिंक की 25 विज़िटर सेशन की सीमा पूरी हो चुकी है।');
+      const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+      res.append('Set-Cookie', `agyan360_visitor=${encodeURIComponent(visitorId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${secure}`);
+    } else {
+      const { data: visitor, error: visitorError } = await supabase.from('access_visitors').select('id').eq('access_id', access.id).eq('visitor_id', visitorId).maybeSingle();
+      if (visitorError || !visitor) return sendAccessDenied(res);
+    }
     return next();
   } catch (error) {
     console.error('Access gate failed:', error.message);

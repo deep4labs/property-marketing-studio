@@ -38,17 +38,94 @@ const hashToken = value => createHash('sha256').update(value).digest('hex');
 const readCookie = (req, name) => {
   const raw = req.headers.cookie || '';
   const item = raw.split(';').map(v => v.trim()).find(v => v.startsWith(`${name}=`));
-  return item ? decodeURIComponent(item.slice(name.length + 1)) : '';
+  if (!item) return '';
+  try { return decodeURIComponent(item.slice(name.length + 1)); } catch { return ''; }
+};
+
+// Render terminates TLS at its proxy; trust only the first proxy hop for client IPs.
+app.set('trust proxy', 1);
+
+// Lightweight per-instance rate limiting. Keep limits conservative for expensive AI/video routes.
+const rateBuckets = new Map();
+function rateLimit({ windowMs, max, message = 'बहुत अधिक प्रयास हुए हैं। कुछ देर बाद फिर कोशिश करें।' }) {
+  return (req, res, next) => {
+    const key = `${req.ip || req.socket.remoteAddress || 'unknown'}:${req.path}`;
+    const now = Date.now();
+    let bucket = rateBuckets.get(key);
+    if (!bucket || bucket.resetAt <= now) bucket = { count: 0, resetAt: now + windowMs };
+    bucket.count += 1;
+    rateBuckets.set(key, bucket);
+    if (rateBuckets.size > 5000) {
+      for (const [k, v] of rateBuckets) if (v.resetAt <= now) rateBuckets.delete(k);
+    }
+    res.setHeader('RateLimit-Limit', String(max));
+    res.setHeader('RateLimit-Remaining', String(Math.max(0, max - bucket.count)));
+    res.setHeader('RateLimit-Reset', String(Math.ceil(bucket.resetAt / 1000)));
+    if (bucket.count > max) return res.status(429).json({ error: message });
+    next();
+  };
+}
+
+const adminSessionMaxAgeMs = 30 * 60 * 1000;
+const adminSessionCookie = `Path=/; HttpOnly; SameSite=Strict; Max-Age=1800${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`;
+const adminSessionSignature = issuedAt => createHmac('sha256', ADMIN_TOKEN || 'missing-admin-token')
+  .update(`agyan360-admin:${issuedAt}`).digest('hex');
+const isAdminSession = req => {
+  if (!ADMIN_TOKEN) return false;
+  const parts = readCookie(req, 'agyan360_admin').split('.');
+  if (parts.length !== 2 || !/^\\d{13}$/.test(parts[0])) return false;
+  const issuedAt = Number(parts[0]);
+  const age = Date.now() - issuedAt;
+  return age >= -60000 && age <= adminSessionMaxAgeMs && safeEqual(parts[1], adminSessionSignature(parts[0]));
+};
+const requireAdminSession = (req, res, next) => {
+  if (isAdminSession(req)) return next();
+  return res.status(401).json({ error: 'Admin session समाप्त हो गया है। कृपया दोबारा पासवर्ड डालें।' });
+};
+const sameOriginOnly = (req, res, next) => {
+  const origin = req.get('origin');
+  if (origin) {
+    try {
+      if (new URL(origin).host !== req.get('host')) return res.status(403).json({ error: 'Cross-origin request blocked.' });
+    } catch { return res.status(403).json({ error: 'Invalid request origin.' }); }
+  }
+  next();
 };
 const cookieOptions = `Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`;
 const sendAccessDenied = (res, message = 'यह साझा लिंक बंद है या इसकी समय-सीमा समाप्त हो गई है।') =>
   res.status(403).type('html').send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>अGyan360</title><body style="font-family:Arial,sans-serif;text-align:center;padding:12vh 20px;color:#14284b"><h2>अGyan360</h2><p>${message}</p></body></html>`);
 
-// Admin: POST /api/admin/access to issue a fresh 3-day / 25-session link.
-app.post('/api/admin/access', async (req, res) => {
-  const supplied = String(req.get('x-admin-token') || '');
-  if (!ADMIN_TOKEN || supplied.length !== ADMIN_TOKEN.length || !timingSafeEqual(Buffer.from(supplied), Buffer.from(ADMIN_TOKEN)))
-    return res.status(401).json({ error: 'Admin authentication failed.' });
+// Admin dashboard: password login creates a short-lived, HttpOnly, signed session.
+// The ADMIN_TOKEN is never sent back to browser JavaScript or stored in page state.
+app.get('/admin', (req, res) => {
+  res.type('html');
+  if (!isAdminSession(req)) {
+    return res.send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>अGyan360 Admin Login</title><body style="font-family:Arial,sans-serif;background:#f4f6fa;color:#14284b;display:grid;place-items:center;min-height:90vh"><main style="background:white;padding:28px;border-radius:16px;width:min(90%,380px);box-shadow:0 4px 24px #14284b18"><h2>अGyan360 Admin</h2><p>Admin Dashboard खोलने के लिए पासवर्ड डालें। यह सेशन 30 मिनट बाद समाप्त होगा।</p><form id="login"><input id="password" type="password" autocomplete="current-password" required placeholder="Admin Password" style="width:100%;padding:12px;box-sizing:border-box;border:1px solid #ccd4e0;border-radius:8px"><button id="go" style="margin-top:14px;width:100%;padding:12px;background:#b88a35;border:0;border-radius:8px;font-weight:bold">Login to Admin</button></form><p id="msg" role="status"></p></main><script>document.getElementById('login').onsubmit=async e=>{e.preventDefault();const b=document.getElementById('go'),m=document.getElementById('msg');b.disabled=true;m.textContent='जाँच हो रही है…';try{const r=await fetch('/api/admin/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});const d=await r.json();if(!r.ok)throw Error(d.error||'Login failed');location.reload();}catch(err){m.textContent=err.message;}finally{b.disabled=false;}};</script></body></html>`);
+  }
+  return res.send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>अGyan360 Access Admin</title><body style="font-family:Arial,sans-serif;max-width:560px;margin:40px auto;padding:20px;color:#14284b"><h2>अGyan360 — Shared Link Admin</h2><p>सुरक्षित Admin Session सक्रिय है। यह 30 मिनट बाद समाप्त होगा।</p><button id="make" style="margin:14px 0;padding:12px 18px">नया 3 दिन / 25 विज़िटर लिंक बनाएँ</button><div id="out" style="overflow-wrap:anywhere"></div><hr><h3>मौजूदा लिंक बंद करें</h3><input id="share" placeholder="Share link या token" style="width:100%;padding:12px;box-sizing:border-box"><button id="close" style="margin-top:12px;padding:12px 18px">लिंक बंद करें</button><p id="status"></p><button id="logout" style="margin-top:24px;padding:10px 16px;background:#edf1f7">Logout</button><script>
+async function adminFetch(url,options={}){const r=await fetch(url,{...options,credentials:'same-origin'});const d=await r.json().catch(()=>({}));if(r.status===401){location.reload();throw Error('Session समाप्त। दोबारा Login करें।');}if(!r.ok)throw Error(d.error||'Request failed');return d;}
+document.getElementById('make').onclick=async()=>{const o=document.getElementById('out');o.textContent='बना रहे हैं…';try{const d=await adminFetch('/api/admin/access',{method:'POST'});const p=document.createElement('p');p.textContent='समाप्ति: '+new Date(d.expiresAt).toLocaleString()+' | अधिकतम 25 विज़िटर सेशन';const a=document.createElement('a');a.href=d.shareUrl;a.textContent=d.shareUrl;o.replaceChildren(document.createTextNode('नया लिंक तैयार है: '),a,p);}catch(e){o.textContent=e.message;}};
+document.getElementById('close').onclick=async()=>{const raw=document.getElementById('share').value.trim();const token=raw.includes('/share/')?raw.split('/share/').pop().split(/[?#]/)[0]:raw;const s=document.getElementById('status');if(!token){s.textContent='पहले Share Link या Token डालें।';return;}s.textContent='बंद कर रहे हैं…';try{await adminFetch('/api/admin/access/close',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});s.textContent='लिंक बंद कर दिया गया।';}catch(e){s.textContent=e.message;}};
+document.getElementById('logout').onclick=async()=>{try{await fetch('/api/admin/session/logout',{method:'POST',credentials:'same-origin'});}finally{location.reload();}};
+</script></body></html>`);
+});
+
+// Admin login is rate-limited and issues a 30-minute HttpOnly session cookie.
+app.post('/api/admin/session', rateLimit({windowMs:15*60*1000,max:8,message:'बहुत अधिक गलत Login प्रयास हुए हैं। 15 मिनट बाद कोशिश करें।'}), sameOriginOnly, (req, res) => {
+  const supplied = String(req.body?.password || '');
+  if (!ADMIN_TOKEN || !safeEqual(supplied, ADMIN_TOKEN)) return res.status(401).json({ error: 'गलत Admin Password। फिर प्रयास करें।' });
+  const issuedAt = String(Date.now());
+  const token = `${issuedAt}.${adminSessionSignature(issuedAt)}`;
+  res.setHeader('Set-Cookie', `agyan360_admin=${token}; ${adminSessionCookie}`);
+  return res.json({ success: true });
+});
+app.post('/api/admin/session/logout', sameOriginOnly, (_req, res) => {
+  res.setHeader('Set-Cookie', `agyan360_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
+  return res.json({ success: true });
+});
+
+// Admin actions require the signed Admin session; no password/token is sent by dashboard JS.
+app.post('/api/admin/access', rateLimit({windowMs:15*60*1000,max:20}), sameOriginOnly, requireAdminSession, async (req, res) => {
   if (!supabase) return res.status(503).json({ error: 'Supabase environment variables are not configured.' });
   try {
     const token = randomBytes(32).toString('base64url');
@@ -62,31 +139,18 @@ app.post('/api/admin/access', async (req, res) => {
     return res.status(500).json({ error: 'Could not create the shared link. Check Supabase configuration and table columns.' });
   }
 });
-
-// Admin: POST /api/admin/access/close with JSON { "token": "..." } to close a link.
-app.post('/api/admin/access/close', async (req, res) => {
-  const supplied = String(req.get('x-admin-token') || '');
-  if (!ADMIN_TOKEN || supplied.length !== ADMIN_TOKEN.length || !timingSafeEqual(Buffer.from(supplied), Buffer.from(ADMIN_TOKEN)))
-    return res.status(401).json({ error: 'Admin authentication failed.' });
+app.post('/api/admin/access/close', rateLimit({windowMs:15*60*1000,max:20}), sameOriginOnly, requireAdminSession, async (req, res) => {
   if (!supabase) return res.status(503).json({ error: 'Supabase environment variables are not configured.' });
   const token = String(req.body?.token || '');
-  if (!token) return res.status(400).json({ error: 'Shared token is required.' });
-  const { error } = await supabase.from('shared_access').update({ is_active: false }).eq('token_hash', hashToken(token));
+  if (!token || token.length < 30 || token.length > 100) return res.status(400).json({ error: 'Valid shared token is required.' });
+  const { data, error } = await supabase.from('shared_access').update({ is_active: false }).eq('token_hash', hashToken(token)).select('id').maybeSingle();
   if (error) return res.status(500).json({ error: 'Could not close the shared link.' });
+  if (!data) return res.status(404).json({ error: 'Share link not found.' });
   return res.json({ success: true });
 });
 
-// Simple admin page for issuing and closing links without a separate API tool.
-app.get('/admin', (_req, res) => {
-  res.type('html').send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>अGyan360 Access Admin</title><body style="font-family:Arial,sans-serif;max-width:560px;margin:40px auto;padding:20px;color:#14284b"><h2>अGyan360 — Shared Link Admin</h2><p>Admin token डालें। इसे किसी के साथ साझा न करें।</p><input id="key" type="password" placeholder="ADMIN_TOKEN" style="width:100%;padding:12px;box-sizing:border-box"><button id="make" style="margin:14px 0;padding:12px 18px">नया 3 दिन / 25 विज़िटर लिंक बनाएँ</button><div id="out" style="overflow-wrap:anywhere"></div><hr><h3>मौजूदा लिंक बंद करें</h3><input id="share" placeholder="Share link या token" style="width:100%;padding:12px;box-sizing:border-box"><button id="close" style="margin-top:12px;padding:12px 18px">लिंक बंद करें</button><p id="status"></p><script>
-const key=()=>document.getElementById('key').value;
-document.getElementById('make').onclick=async()=>{const o=document.getElementById('out');o.textContent='बना रहे हैं…';try{const r=await fetch('/api/admin/access',{method:'POST',headers:{'x-admin-token':key()}});const d=await r.json();if(!r.ok)throw Error(d.error||'Error');o.innerHTML='<p><b>नया लिंक तैयार है:</b></p><p><a href="'+d.shareUrl+'">'+d.shareUrl+'</a></p><p>समाप्ति: '+new Date(d.expiresAt).toLocaleString()+' | अधिकतम 25 विज़िटर सेशन</p>'; }catch(e){o.textContent=e.message;}};
-document.getElementById('close').onclick=async()=>{const raw=document.getElementById('share').value.trim();const token=raw.includes('/share/')?raw.split('/share/').pop().split(/[?#]/)[0]:raw;const s=document.getElementById('status');s.textContent='बंद कर रहे हैं…';try{const r=await fetch('/api/admin/access/close',{method:'POST',headers:{'Content-Type':'application/json','x-admin-token':key()},body:JSON.stringify({token})});const d=await r.json();if(!r.ok)throw Error(d.error||'Error');s.textContent='लिंक बंद कर दिया गया।';}catch(e){s.textContent=e.message;}};
-</script></body></html>`);
-});
-
 // Visiting /share/:token registers one browser session. Refreshes reuse its cookie.
-app.get('/share/:token', async (req, res) => {
+app.get('/share/:token', rateLimit({windowMs:60*1000,max:30}), async (req, res) => {
   if (!supabase) return res.status(503).send('Access control is not configured.');
   const token = String(req.params.token || '');
   if (token.length < 30 || token.length > 100) return sendAccessDenied(res);
@@ -125,13 +189,13 @@ app.post('/api/admin/login', (req, res) => {
   const supplied = String(req.body?.password || '');
   if (!ADMIN_TOKEN || !safeEqual(supplied, ADMIN_TOKEN)) return res.status(401).json({ error: 'गलत Admin Password। फिर प्रयास करें।' });
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `agyan360_owner=${ownerCookieValue()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure}`);
+  res.setHeader('Set-Cookie', `agyan360_owner=${ownerCookieValue()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}`);
   return res.json({ success: true });
 });
 
 // Protect the main website and all generation APIs. Customers must first open a valid /share/:token link.
 app.use(async (req, res, next) => {
-  if (req.path === '/login' || req.path === '/api/admin/login' || req.path === '/admin' || req.path.startsWith('/api/admin/') || req.path.startsWith('/share/') || req.path === '/health') return next();
+  if (req.path === '/login' || req.path === '/api/admin/login' || req.path === '/api/admin/session' || req.path === '/api/admin/session/logout' || req.path === '/admin' || req.path.startsWith('/share/') || req.path === '/health') return next();
   const owner = readCookie(req, 'agyan360_owner');
   if (ADMIN_TOKEN && safeEqual(owner, ownerCookieValue())) return next();
   const shareToken = readCookie(req, 'agyan360_access');
@@ -244,7 +308,7 @@ async function callGemini(parts, generationConfig = {}) {
 }
 
 // TEXT-BASED PROPERTY MARKETING GENERATION
-app.post('/api/generate', async (req, res) => {
+app.post('/api/generate', rateLimit({windowMs:15*60*1000,max:20}), async (req, res) => {
   if (!API_KEY) return res.status(503).json({ error: 'GEMINI_API_KEY is missing from the .env file.' });
   const d = req.body || {};
   if (!d.name || !d.price || !d.location) return res.status(400).json({ error: 'Property name, price and location are required.' });
@@ -266,7 +330,7 @@ app.post('/api/generate', async (req, res) => {
 });
 
 // GEMINI 3.8 FEMALE HINDI TEXT-TO-SPEECH
-app.post('/api/generate-voice', async (req, res) => {
+app.post('/api/generate-voice', rateLimit({windowMs:15*60*1000,max:10}), async (req, res) => {
   if (!API_KEY) return res.status(503).json({ error: 'GEMINI_API_KEY is missing from the server environment.' });
   const text = String(req.body?.text || '').trim().slice(0, 3500);
   if (text.length < 8) return res.status(400).json({ error: 'Please enter a Hindi voiceover script (at least 8 characters).' });
@@ -329,7 +393,7 @@ function runFfmpeg(args) {
 }
 
 // SERVER-SIDE MP4 VIDEO GENERATION (avoids slow browser MediaRecorder rendering)
-app.post('/api/create-video', (req, res, next) => {
+app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res, next) => {
   videoUpload.fields([{ name: 'photos', maxCount: 8 }, { name: 'voiceover', maxCount: 1 }])(req, res, error => {
     if (error) {
       if (error instanceof multer.MulterError) return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'Each photo must be 2 MB or smaller.' : 'Maximum 8 photos can be uploaded at once.' });

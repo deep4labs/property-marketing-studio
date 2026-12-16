@@ -177,7 +177,16 @@ app.get('/share/:token', rateLimit({windowMs:60*1000,max:30}), async (req, res) 
 });
 
 // OWNER LOGIN: main URL is protected by the same ADMIN_TOKEN used by /admin.
-const ownerCookieValue = () => createHmac('sha256', ADMIN_TOKEN || 'missing-admin-token').update('agyan360-owner-session-v2').digest('hex');
+const ownerSessionMaxAgeMs = 12 * 60 * 60 * 1000;
+const ownerSessionSignature = issuedAt => createHmac('sha256', ADMIN_TOKEN || 'missing-admin-token')
+  .update(`agyan360-owner:${issuedAt}`).digest('hex');
+const isOwnerSession = req => {
+  if (!ADMIN_TOKEN) return false;
+  const parts = readCookie(req, 'agyan360_owner').split('.');
+  if (parts.length !== 2 || !/^[0-9]{13}$/.test(parts[0])) return false;
+  const age = Date.now() - Number(parts[0]);
+  return age >= -60000 && age <= ownerSessionMaxAgeMs && safeEqual(parts[1], ownerSessionSignature(parts[0]));
+};
 const safeEqual = (a, b) => {
   const left = Buffer.from(String(a || ''));
   const right = Buffer.from(String(b || ''));
@@ -190,7 +199,9 @@ app.post('/api/admin/login', rateLimit({windowMs:15*60*1000,max:8,message:'ब�
   const supplied = String(req.body?.password || '');
   if (!ADMIN_TOKEN || !safeEqual(supplied, ADMIN_TOKEN)) return res.status(401).json({ error: 'गलत Admin Password। फिर प्रयास करें।' });
   const secure = req.secure ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `agyan360_owner=${ownerCookieValue()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${secure}`);
+  const issuedAt = String(Date.now());
+  const ownerToken = `${issuedAt}.${ownerSessionSignature(issuedAt)}`;
+  res.setHeader('Set-Cookie', `agyan360_owner=${ownerToken}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${secure}`);
   return res.json({ success: true });
 });
 
@@ -198,7 +209,7 @@ app.post('/api/admin/login', rateLimit({windowMs:15*60*1000,max:8,message:'ब�
 app.use(async (req, res, next) => {
   if (req.path === '/login' || req.path === '/api/admin/login' || req.path === '/api/admin/session' || req.path === '/api/admin/session/logout' || req.path === '/admin' || req.path.startsWith('/share/') || req.path === '/health') return next();
   const owner = readCookie(req, 'agyan360_owner');
-  if (ADMIN_TOKEN && safeEqual(owner, ownerCookieValue())) return next();
+  if (ADMIN_TOKEN && isOwnerSession(req)) return next();
   const shareToken = readCookie(req, 'agyan360_access');
   if (shareToken && supabase) {
     try {

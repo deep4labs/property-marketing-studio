@@ -210,7 +210,18 @@ app.use(async (req, res, next) => {
   return res.redirect('/login');
 });
 
-app.use(express.static(__dirname));
+// Do not expose server-side source, package metadata, or repository files as static assets.
+app.use((req, res, next) => {
+  const blocked = new Set(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/.env', '/.gitignore']);
+  if (blocked.has(req.path) || req.path.startsWith('/.git/') || req.path.startsWith('/node_modules/')) return res.sendStatus(404);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+app.use(express.static(__dirname, { dotfiles: 'deny', index: 'index.html' }));
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const retryableStatuses = [408, 429, 500, 502, 503, 504];

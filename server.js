@@ -177,7 +177,7 @@ app.get('/share/:token', rateLimit({windowMs:60*1000,max:30}), async (req, res) 
 });
 
 // OWNER LOGIN: main URL is protected by the same ADMIN_TOKEN used by /admin.
-const ownerCookieValue = () => createHmac('sha256', ADMIN_TOKEN || 'missing-admin-token').update('agyan360-owner-session').digest('hex');
+const ownerCookieValue = () => createHmac('sha256', ADMIN_TOKEN || 'missing-admin-token').update('agyan360-owner-session-v2').digest('hex');
 const safeEqual = (a, b) => {
   const left = Buffer.from(String(a || ''));
   const right = Buffer.from(String(b || ''));
@@ -397,7 +397,7 @@ function runFfmpeg(args) {
 app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res, next) => {
   videoUpload.fields([{ name: 'photos', maxCount: 8 }, { name: 'voiceover', maxCount: 1 }])(req, res, error => {
     if (error) {
-      if (error instanceof multer.MulterError) return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'Each photo must be 2 MB or smaller.' : 'Maximum 8 photos can be uploaded at once.' });
+      if (error instanceof multer.MulterError) return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'Each photo must be 8 MB or smaller.' : 'Maximum 8 photos can be uploaded at once.' });
       return res.status(400).json({ error: error.message });
     }
     next();

@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs/promises';
 import { spawn } from 'node:child_process';
-import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { randomUUID, randomBytes, createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { fileURLToPath } from 'node:url';
 
@@ -111,34 +111,38 @@ app.get('/share/:token', async (req, res) => {
   }
 });
 
-// Gate the app and its APIs; health check and the share-entry route remain public.
-app.use(async (req, res, next) => {
-  if (req.path === '/health' || req.path === '/admin' || req.path.startsWith('/share/') || req.path.startsWith('/api/admin/access')) return next();
-  if (!supabase) return sendAccessDenied(res, 'वेबसाइट का साझा-लिंक एक्सेस अभी कॉन्फ़िगर नहीं है।');
-  const token = readCookie(req, 'agyan360_access');
-  let visitorId = readCookie(req, 'agyan360_visitor');
-  if (!token) return sendAccessDenied(res, 'इस वेबसाइट को खोलने के लिए वैध साझा लिंक की आवश्यकता है।');
-  try {
-    const { data: access, error } = await supabase.from('shared_access').select('id,expires_at,is_active').eq('token_hash', hashToken(token)).maybeSingle();
-    if (error || !access || !access.is_active || new Date(access.expires_at).getTime() <= Date.now()) return sendAccessDenied(res);
+// OWNER LOGIN: main URL is protected by the same ADMIN_TOKEN used by /admin.
+const ownerCookieValue = () => createHmac('sha256', ADMIN_TOKEN || 'missing-admin-token').update('agyan360-owner-session').digest('hex');
+const safeEqual = (a, b) => {
+  const left = Buffer.from(String(a || ''));
+  const right = Buffer.from(String(b || ''));
+  return left.length === right.length && timingSafeEqual(left, right);
+};
+app.get('/login', (_req, res) => {
+  res.type('html').send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>अGyan360 Login</title><body style="font-family:Arial,sans-serif;background:#f4f6fa;color:#14284b;display:grid;place-items:center;min-height:90vh"><main style="background:white;padding:28px;border-radius:16px;width:min(90%,380px);box-shadow:0 4px 24px #14284b18"><h2>अGyan360</h2><p>मुख्य वेबसाइट खोलने के लिए Admin Password डालें।</p><input id="password" type="password" autocomplete="current-password" placeholder="Admin Password" style="width:100%;padding:12px;box-sizing:border-box;border:1px solid #ccd4e0;border-radius:8px"><button id="go" style="margin-top:14px;width:100%;padding:12px;background:#b88a35;border:0;border-radius:8px;font-weight:bold">Login</button><p id="msg" role="status"></p></main><script>document.getElementById('go').onclick=async()=>{const b=document.getElementById('go'),m=document.getElementById('msg');b.disabled=true;m.textContent='जाँच हो रही है…';try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});const d=await r.json();if(!r.ok)throw Error(d.error||'Login failed');location.href='/';}catch(e){m.textContent=e.message;}finally{b.disabled=false;}};document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('go').click()});</script></body></html>`);
+});
+app.post('/api/admin/login', (req, res) => {
+  const supplied = String(req.body?.password || '');
+  if (!ADMIN_TOKEN || !safeEqual(supplied, ADMIN_TOKEN)) return res.status(401).json({ error: 'गलत Admin Password। फिर प्रयास करें।' });
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `agyan360_owner=${ownerCookieValue()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure}`);
+  return res.json({ success: true });
+});
 
-    // Recover gracefully if the browser retained the access cookie but lost the visitor cookie.
-    if (!/^[0-9a-f-]{36}$/i.test(visitorId)) {
-      visitorId = randomUUID();
-      const { data: allowed, error: rpcError } = await supabase.rpc('register_access_visitor', { p_access_id: access.id, p_visitor_id: visitorId });
-      if (rpcError) throw rpcError;
-      if (allowed !== true) return sendAccessDenied(res, 'इस साझा लिंक की 25 विज़िटर सेशन की सीमा पूरी हो चुकी है।');
-      const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-      res.append('Set-Cookie', `agyan360_visitor=${encodeURIComponent(visitorId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${secure}`);
-    } else {
-      const { data: visitor, error: visitorError } = await supabase.from('access_visitors').select('id').eq('access_id', access.id).eq('visitor_id', visitorId).maybeSingle();
-      if (visitorError || !visitor) return sendAccessDenied(res);
-    }
-    return next();
-  } catch (error) {
-    console.error('Access gate failed:', error.message);
-    return res.status(503).send('अभी एक्सेस सत्यापित नहीं हो सका।');
+// Protect the main website and all generation APIs. Customers must first open a valid /share/:token link.
+app.use(async (req, res, next) => {
+  if (req.path === '/login' || req.path === '/api/admin/login' || req.path === '/admin' || req.path.startsWith('/api/admin/') || req.path.startsWith('/share/') || req.path === '/health') return next();
+  const owner = readCookie(req, 'agyan360_owner');
+  if (ADMIN_TOKEN && safeEqual(owner, ownerCookieValue())) return next();
+  const shareToken = readCookie(req, 'agyan360_access');
+  if (shareToken && supabase) {
+    try {
+      const { data, error } = await supabase.from('shared_access').select('expires_at,is_active').eq('token_hash', hashToken(shareToken)).maybeSingle();
+      if (!error && data && data.is_active && new Date(data.expires_at).getTime() > Date.now()) return next();
+    } catch (error) { console.error('Access check failed:', error.message); }
   }
+  if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'पहले Admin Login करें या वैध Customer Shared Link खोलें।' });
+  return res.redirect('/login');
 });
 
 app.use(express.static(__dirname));
@@ -146,18 +150,6 @@ app.use(express.static(__dirname));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const retryableStatuses = [408, 429, 500, 502, 503, 504];
 const models = [...new Set([PRIMARY_MODEL, FALLBACK_MODEL])];
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { files: 8, fileSize: 2 * 1024 * 1024, fieldSize: 5000 },
-  fileFilter: (_req, file, cb) => {
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.mimetype)) {
-      return cb(new Error('Only JPG, PNG and WEBP images are supported.'));
-    }
-    cb(null, true);
-  }
-});
 
 const videoUpload = multer({
   storage: multer.memoryStorage(),
@@ -270,36 +262,6 @@ app.post('/api/generate', async (req, res) => {
   } catch (error) {
     console.error('Text generation failed:', error.message);
     return res.status(503).json({ error: `Property content generation failed: ${error.message}` });
-  }
-});
-
-// AI PROPERTY PHOTO ANALYSIS
-app.post('/api/analyze-photo', (req, res, next) => {
-  upload.array('photos', 8)(req, res, error => {
-    if (error) {
-      if (error instanceof multer.MulterError) return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'Each photo must be 2 MB or smaller.' : 'Maximum 8 photos can be uploaded at once.' });
-      return res.status(400).json({ error: error.message });
-    }
-    next();
-  });
-}, async (req, res) => {
-  if (!API_KEY) return res.status(503).json({ error: 'GEMINI_API_KEY is missing from the .env file.' });
-  if (!req.files?.length) return res.status(400).json({ error: 'Please upload at least one property photo.' });
-  const language = ['hi', 'en', 'both'].includes(req.body.language) ? req.body.language : 'both';
-  const languageInstruction = {
-    hi: 'Respond only in Hindi.',
-    en: 'Respond only in English.',
-    both: 'Write each observation in English followed by natural Hindi.'
-  }[language];
-  const photoPrompt = `You are an expert real-estate property photo analyst.\n\nAnalyze the uploaded property photographs.\n\n${languageInstruction}\n\nIMPORTANT RULES:\n- Describe only what is clearly visible in the photographs.\n- Do not guess the exact location, price, area, BHK, ownership or legal status.\n- Do not claim RERA approval, gated security, parking, lift, clubhouse or other amenities unless clearly visible and identifiable.\n- Do not assume that a room or facility exists outside the photographed view.\n- If something is unclear, say it is not clearly visible.\n- Do not make up measurements or specifications.\n- Do not identify people in photographs.\n- Keep the response useful for property marketing.\n\nReturn these sections:\n1. PROPERTY TYPE (only if visually identifiable)\n2. VISIBLE FEATURES\n3. INTERIOR AND EXTERIOR OBSERVATIONS\n4. PHOTO QUALITY AND PRESENTATION SUGGESTIONS\n5. READY-TO-USE VISUAL DESCRIPTION\n\nClearly distinguish visible observations from uncertain details.`;
-  const parts = [{ text: photoPrompt }];
-  for (const file of req.files) parts.push({ inlineData: { mimeType: file.mimetype, data: file.buffer.toString('base64') } });
-  try {
-    const analysis = await callGemini(parts, { temperature: 0.3 });
-    return res.json({ success: true, photoCount: req.files.length, analysis });
-  } catch (error) {
-    console.error('Photo analysis failed:', error.message);
-    return res.status(503).json({ error: `Photo analysis failed: ${error.message}` });
   }
 });
 

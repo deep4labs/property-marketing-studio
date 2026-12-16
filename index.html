@@ -146,17 +146,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   margin-top:10px;
   white-space:pre-wrap;
 }
-.analysis-box{
-  background:#f8faff;
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:14px;
-  margin-top:12px;
-  font-size:13px;
-  line-height:1.7;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
 .poster-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -359,37 +348,16 @@ footer{
   </div>
 </section>
 
-<!-- PHOTO ANALYSIS -->
+<!-- PROPERTY PHOTOS (used by posters and videos; no separate AI analysis) -->
 <section class="card full">
-  <h2>3. AI Property Photo Analysis</h2>
-
-  <p class="hint">
-    Upload up to 8 JPG, JPEG, PNG or WEBP photographs. AI photo analysis
-    supports up to 2 MB per photo. Original photo pixels are used for posters
-    and videos; smaller images are never silently compressed.
-  </p>
-
+  <h2>3. Upload Property Photos</h2>
+  <p class="hint">Upload up to 8 JPG, JPEG, PNG or WEBP photographs. These photos are used to create property posters and videos. No separate AI photo-analysis request is made.</p>
   <label>Select Property Photos</label>
-  <input
-    id="photos"
-    type="file"
-    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-    multiple
-  >
-
+  <input id="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
   <p class="status" id="photoCount" role="status">0 photos selected.</p>
-  <p class="quality-warning" id="photoQualityWarning" hidden></p>
+  <p class="status" id="photoQualityWarning" hidden></p>
   <div class="preview" id="preview"></div>
-
-  <button class="primary" id="analyzeBtn" onclick="analyzePhotos()">
-    Analyze Property Photos with AI
-  </button>
-
-  <p class="status" id="photoStatus" role="status">
-    Your photos will be sent to the backend only when you click Analyze.
-  </p>
-
-  <div id="photoAnalysis"></div>
+  <p class="status" id="photoStatus" role="status">Select photos to use in posters and videos.</p>
 </section>
 
 <!-- MULTI-FORMAT POSTER GENERATOR -->
@@ -508,7 +476,6 @@ $('photos').addEventListener('change', event => {
   previewUrls = [];
 
   $('preview').innerHTML = '';
-  $('photoAnalysis').innerHTML = '';
   $('posterArea').innerHTML =
     '<div class="empty">Generate posters after selecting your photos.</div>';
 
@@ -577,7 +544,7 @@ $('photos').addEventListener('change', event => {
   }));
 
   $('photoStatus').textContent =
-    selection.length + ' photo(s) selected. Ready for AI analysis.';
+    selection.length + ' photo(s) selected. Ready for posters and videos.';
 
   Promise.all(dimensionChecks).then(() => {
     if (selectedPhotos !== selection || smallImages.length === 0) return;
@@ -666,81 +633,6 @@ async function generate() {
   } finally {
     btn.disabled = false;
     btn.textContent = 'Generate Marketing Kit with Gemini AI';
-  }
-}
-
-// AI PHOTO ANALYSIS
-async function analyzePhotos() {
-  if (!selectedPhotos.length) {
-    alert('Please upload at least one property photo first.');
-    return;
-  }
-
-  const btn = $('analyzeBtn');
-
-  btn.disabled = true;
-  btn.textContent = 'Analyzing Photos…';
-
-  $('photoStatus').textContent =
-    'Uploading photos to Gemini. Analysis may take some time.';
-
-  $('photoAnalysis').innerHTML =
-    '<div class="empty">AI is analyzing your property photos…</div>';
-
-  let responseReceived = false;
-  let requestErrorMessage = '';
-
-  try {
-    const formData = new FormData();
-
-    selectedPhotos.forEach(file => {
-      formData.append('photos', file);
-    });
-
-    formData.append('language', val('language'));
-
-    const response = await fetch('/api/analyze-photo', {
-      method: 'POST',
-      body: formData
-    });
-
-    responseReceived = true;
-
-    if (!response.ok) {
-      requestErrorMessage = isTemporaryGeminiError(response.status)
-        ? temporaryGeminiMessage() + ' Your photos are still selected.'
-        : response.status === 413
-          ? 'Each photo must be 2 MB or smaller. Select smaller files and try again.'
-          : 'Photo analysis could not be completed. Check your photos and try again.';
-      throw new Error('Photo analysis failed.');
-    }
-
-    const data = await response.json();
-    const box = document.createElement('div');
-    box.className = 'analysis-box';
-    box.textContent = data.analysis || 'No analysis was returned.';
-
-    $('photoAnalysis').innerHTML = '';
-    $('photoAnalysis').appendChild(box);
-
-    $('photoStatus').textContent =
-      'Analysis complete. ' + data.photoCount + ' photo(s) analyzed.';
-
-  } catch {
-    const message = requestErrorMessage || (responseReceived
-      ? 'Photo analysis could not be completed. Please try again.'
-      : 'Could not connect to the AI service. Check your connection and try again.');
-    $('photoAnalysis').innerHTML = `
-      <div class="empty">
-        <p>${esc(message)}</p>
-        <button type="button" class="secondary" onclick="analyzePhotos()">Try Again</button>
-      </div>
-    `;
-    $('photoStatus').textContent = message;
-
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Analyze Property Photos with AI';
   }
 }
 

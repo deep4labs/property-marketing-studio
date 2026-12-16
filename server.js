@@ -74,7 +74,7 @@ const adminSessionSignature = issuedAt => createHmac('sha256', ADMIN_TOKEN || 'm
 const isAdminSession = req => {
   if (!ADMIN_TOKEN) return false;
   const parts = readCookie(req, 'agyan360_admin').split('.');
-  if (parts.length !== 2 || !/^\\d{13}$/.test(parts[0])) return false;
+  if (parts.length !== 2 || !/^[0-9]{13}$/.test(parts[0])) return false;
   const issuedAt = Number(parts[0]);
   const age = Date.now() - issuedAt;
   return age >= -60000 && age <= adminSessionMaxAgeMs && safeEqual(parts[1], adminSessionSignature(parts[0]));

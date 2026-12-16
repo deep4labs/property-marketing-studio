@@ -68,7 +68,7 @@ function rateLimit({ windowMs, max, message = 'बहुत अधिक प्�
 }
 
 const adminSessionMaxAgeMs = 30 * 60 * 1000;
-const adminSessionCookie = `Path=/; HttpOnly; SameSite=Strict; Max-Age=1800${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`;
+const adminSessionCookie = 'Path=/; HttpOnly; SameSite=Strict; Max-Age=1800';
 const adminSessionSignature = issuedAt => createHmac('sha256', ADMIN_TOKEN || 'missing-admin-token')
   .update(`agyan360-admin:${issuedAt}`).digest('hex');
 const isAdminSession = req => {
@@ -92,7 +92,7 @@ const sameOriginOnly = (req, res, next) => {
   }
   next();
 };
-const cookieOptions = `Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`;
+const cookieOptions = 'Path=/; HttpOnly; SameSite=Lax; Max-Age=259200';
 const sendAccessDenied = (res, message = 'यह साझा लिंक बंद है या इसकी समय-सीमा समाप्त हो गई है।') =>
   res.status(403).type('html').send(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>अGyan360</title><body style="font-family:Arial,sans-serif;text-align:center;padding:12vh 20px;color:#14284b"><h2>अGyan360</h2><p>${message}</p></body></html>`);
 
@@ -117,11 +117,11 @@ app.post('/api/admin/session', rateLimit({windowMs:15*60*1000,max:8,message:'ब
   if (!ADMIN_TOKEN || !safeEqual(supplied, ADMIN_TOKEN)) return res.status(401).json({ error: 'गलत Admin Password। फिर प्रयास करें।' });
   const issuedAt = String(Date.now());
   const token = `${issuedAt}.${adminSessionSignature(issuedAt)}`;
-  res.setHeader('Set-Cookie', `agyan360_admin=${token}; ${adminSessionCookie}`);
+  res.setHeader('Set-Cookie', `agyan360_admin=${token}; ${adminSessionCookie}${req.secure ? '; Secure' : ''}`);
   return res.json({ success: true });
 });
 app.post('/api/admin/session/logout', sameOriginOnly, (_req, res) => {
-  res.setHeader('Set-Cookie', `agyan360_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
+  res.setHeader('Set-Cookie', `agyan360_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${req.secure ? '; Secure' : ''}`);
   return res.json({ success: true });
 });
 
@@ -164,7 +164,7 @@ app.get('/share/:token', rateLimit({windowMs:60*1000,max:30}), async (req, res) 
     const { data: allowed, error: rpcError } = await supabase.rpc('register_access_visitor', { p_access_id: access.id, p_visitor_id: visitorId });
     if (rpcError) throw rpcError;
     if (allowed !== true) return sendAccessDenied(res, 'इस साझा लिंक की 25 विज़िटर सेशन की सीमा पूरी हो चुकी है।');
-    const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+    const secure = req.secure ? '; Secure' : '';
     res.setHeader('Set-Cookie', [
       `agyan360_visitor=${encodeURIComponent(visitorId)}; ${cookieOptions}`,
       `agyan360_access=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=259200${secure}`
@@ -189,7 +189,7 @@ app.get('/login', (_req, res) => {
 app.post('/api/admin/login', rateLimit({windowMs:15*60*1000,max:8,message:'बहुत अधिक Login प्रयास हुए हैं। 15 मिनट बाद कोशिश करें।'}), sameOriginOnly, (req, res) => {
   const supplied = String(req.body?.password || '');
   if (!ADMIN_TOKEN || !safeEqual(supplied, ADMIN_TOKEN)) return res.status(401).json({ error: 'गलत Admin Password। फिर प्रयास करें।' });
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const secure = req.secure ? '; Secure' : '';
   res.setHeader('Set-Cookie', `agyan360_owner=${ownerCookieValue()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${secure}`);
   return res.json({ success: true });
 });

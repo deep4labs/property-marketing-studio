@@ -465,9 +465,17 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
     }
     const voicePath = path.join(tempDir, 'voiceover.wav');
     await fs.writeFile(voicePath, voiceFile.buffer);
-    const musicOn = String(req.body.musicOn ?? 'true') !== 'false';
+    let musicOn = String(req.body.musicOn ?? 'true') !== 'false';
     const musicPath = path.join(__dirname, 'assets', 'agyan360-soft-original-music.wav');
-    if (musicOn) await fs.access(musicPath);
+    if (musicOn) {
+      try {
+        await fs.access(musicPath);
+      } catch {
+        // Background music is optional. Never fail the entire property video because an optional track is absent.
+        musicOn = false;
+        console.warn('Optional background music file is missing; continuing with Hindi voiceover only.');
+      }
+    }
     const voiceVolume = Math.max(0.2, Math.min(1.5, Number(req.body.voiceVolume || 1)));
     const musicVolume = Math.max(0.02, Math.min(0.3, Number(req.body.musicVolume || 0.12)));
     const filterWithOutput = filter + ',format=yuv420p[outv]';

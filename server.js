@@ -484,19 +484,16 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
     const musicVolume = Math.max(0.02, Math.min(0.3, Number(req.body.musicVolume || 0.12)));
     const filterWithOutput = filter + ',format=yuv420p[outv]';
     const audioIndex = count;
+    const overlayIndex = count + 1;
+    const musicIndex = count + 2;
     const audioFilters = musicOn
-      ? `;[${audioIndex}:a]volume=${voiceVolume},apad,atrim=0:15[voice];[${audioIndex + 1}:a]volume=${musicVolume},atrim=0:15[music];[voice][music]amix=inputs=2:duration=longest:dropout_transition=1,atrim=0:15,aresample=44100[aout]`
+      ? `;[${audioIndex}:a]volume=${voiceVolume},apad,atrim=0:15[voice];[${musicIndex}:a]volume=${musicVolume},atrim=0:15[music];[voice][music]amix=inputs=2:duration=longest:dropout_transition=1,atrim=0:15,aresample=44100[aout]`
       : `;[${audioIndex}:a]volume=${voiceVolume},apad,atrim=0:15,aresample=44100[aout]`;
     const outputPath = path.join(tempDir, 'agyan360-property-promo.mp4');
     const args = ['-hide_banner', '-loglevel', 'error', '-y', ...inputArgs, '-i', voicePath, '-loop', '1', '-framerate', '15', '-t', '15', '-i', overlayPath];
     if (musicOn) args.push('-stream_loop', '-1', '-i', musicPath);
-    const overlayIndex = count + 1;
-    const musicIndex = count + 2;
     const videoFilter = `${filters.join(';')};${concatInputs}concat=n=${count}:v=1:a=0[base];[base][${overlayIndex}:v]overlay=0:0:shortest=1,format=yuv420p[outv]`;
-    const adjustedAudioFilters = musicOn
-      ? `;${count}:a]volume=${voiceVolume},apad,atrim=0:15[voice];[${musicIndex}:a]volume=${musicVolume},atrim=0:15[music];[voice][music]amix=inputs=2:duration=longest:dropout_transition=1,atrim=0:15,aresample=44100[aout]`.replace(/^;/, `;${count}:`)
-      : `;${count}:a]volume=${voiceVolume},apad,atrim=0:15,aresample=44100[aout]`.replace(/^;/, `;${count}:`);
-    const fullFilter = videoFilter + adjustedAudioFilters;
+    const fullFilter = videoFilter + audioFilters;
     args.push('-filter_complex', fullFilter, '-map', '[outv]', '-map', '[aout]', '-t', '15', '-r', '15', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', outputPath);
     await runFfmpeg(args);
     const stat = await fs.stat(outputPath);

@@ -240,9 +240,13 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const retryableStatuses = [408, 429, 500, 502, 503, 504];
 const models = [...new Set([PRIMARY_MODEL, FALLBACK_MODEL])];
 
+// Video uploads go to disk, not RAM. Free Render instances have a tight memory ceiling.
 const videoUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: { files: 9, fileSize: 8 * 1024 * 1024, fieldSize: 5000 },
+  storage: multer.diskStorage({
+    destination: (req, _file, cb) => cb(null, req.videoTempDir),
+    filename: (_req, file, cb) => cb(null, `${randomUUID()}${path.extname(file.originalname).toLowerCase()}`)
+  }),
+  limits: { files: 9, fileSize: 5 * 1024 * 1024, fieldSize: 5000 },
   fileFilter: (_req, file, cb) => {
     const isPhoto = ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype);
     const isWav = file.fieldname === 'voiceover' && file.mimetype === 'audio/wav';
@@ -250,6 +254,25 @@ const videoUpload = multer({
     cb(null, true);
   }
 });
+
+let videoJobActive = false;
+async function cleanupVideoJob(req) {
+  videoJobActive = false;
+  if (req.videoTempDir) await fs.rm(req.videoTempDir, { recursive: true, force: true }).catch(() => {});
+}
+async function prepareVideoJob(req, res, next) {
+  if (videoJobActive) return res.status(429).json({ error: 'अभी एक वीडियो तैयार हो रहा है। कृपया उसके पूरा होने के बाद अगला वीडियो बनाएँ।' });
+  videoJobActive = true;
+  req.videoTempDir = path.join(os.tmpdir(), `agyan360-video-${randomUUID()}`);
+  try {
+    await fs.mkdir(req.videoTempDir, { recursive: true });
+    next();
+  } catch (error) {
+    videoJobActive = false;
+    console.error('Could not prepare video workspace:', error.message);
+    return res.status(500).json({ error: 'वीडियो बनाने के लिए अस्थायी जगह तैयार नहीं हो सकी।' });
+  }
+}
 
 const SYSTEM_INSTRUCTION = `You are Property Marketing Studio V2, an expert real-estate marketing copywriter for the Indian property market.
 
@@ -418,10 +441,11 @@ function runFfmpeg(args) {
 }
 
 // SERVER-SIDE MP4 VIDEO GENERATION (avoids slow browser MediaRecorder rendering)
-app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res, next) => {
-  videoUpload.fields([{ name: 'photos', maxCount: 8 }, { name: 'voiceover', maxCount: 1 }])(req, res, error => {
+app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), prepareVideoJob, (req, res, next) => {
+  videoUpload.fields([{ name: 'photos', maxCount: 8 }, { name: 'voiceover', maxCount: 1 }])(req, res, async error => {
     if (error) {
-      if (error instanceof multer.MulterError) return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'Each photo must be 8 MB or smaller.' : 'Maximum 8 photos can be uploaded at once.' });
+      await cleanupVideoJob(req);
+      if (error instanceof multer.MulterError) return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'हर फोटो/ऑडियो 5 MB या कम होना चाहिए।' : 'एक वीडियो में अधिकतम 8 फोटो अपलोड करें।' });
       return res.status(400).json({ error: error.message });
     }
     next();
@@ -429,22 +453,21 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
 }, async (req, res) => {
   const photos = req.files?.photos || [];
   const voiceFile = req.files?.voiceover?.[0];
-  if (!photos.length) return res.status(400).json({ error: 'Please upload at least one property photo.' });
-  if (!voiceFile) return res.status(400).json({ error: 'Generate the Hindi female voiceover before creating the final video.' });
-  const tempDir = path.join(os.tmpdir(), `agyan360-video-${randomUUID()}`);
+  const tempDir = req.videoTempDir;
+  if (!photos.length) { await cleanupVideoJob(req); return res.status(400).json({ error: 'Please upload at least one property photo.' }); }
+  if (!voiceFile) { await cleanupVideoJob(req); return res.status(400).json({ error: 'Generate the Hindi female voiceover before creating the final video.' }); }
   try {
-    await fs.mkdir(tempDir, { recursive: true });
     const inputArgs = [];
     const filters = [];
     const count = photos.length;
     const segment = 15 / count;
     for (let i = 0; i < count; i++) {
-      const file = photos[i];
-      const ext = file.mimetype === 'image/png' ? 'png' : file.mimetype === 'image/webp' ? 'webp' : 'jpg';
-      const inputPath = path.join(tempDir, `photo-${i}.${ext}`);
-      await fs.writeFile(inputPath, file.buffer);
+      // Normalize one upload at a time to a small 720x1280 JPEG before FFmpeg reads it.
+      const inputPath = path.join(tempDir, `normalized-photo-${i}.jpg`);
+      await sharp(photos[i].path).rotate().resize(720, 1280, { fit: 'cover' }).jpeg({ quality: 82 }).toFile(inputPath);
+      await fs.rm(photos[i].path, { force: true }).catch(() => {});
       inputArgs.push('-loop', '1', '-framerate', '15', '-t', String(segment), '-i', inputPath);
-      filters.push(`[${i}:v]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,fps=15,format=yuv420p[v${i}]`);
+      filters.push(`[${i}:v]setsar=1,fps=15,format=yuv420p[v${i}]`);
     }
     const concatInputs = Array.from({ length: count }, (_, i) => `[v${i}]`).join('');
     const propertyName = escapeDrawText(req.body.name || 'Property for Sale');
@@ -468,8 +491,7 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
     const overlaySvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280"><rect x="0" y="930" width="720" height="350" fill="#14284b" fill-opacity="0.96"/>${svgText}</svg>`);
     const overlayPath = path.join(tempDir, 'text-overlay.png');
     await sharp(overlaySvg).png().toFile(overlayPath);
-    const voicePath = path.join(tempDir, 'voiceover.wav');
-    await fs.writeFile(voicePath, voiceFile.buffer);
+    const voicePath = voiceFile.path;
     let musicOn = String(req.body.musicOn ?? 'true') !== 'false';
     const musicPath = path.join(__dirname, 'assets', 'agyan360-soft-original-music.wav');
     if (musicOn) {
@@ -502,12 +524,12 @@ app.post('/api/create-video', rateLimit({windowMs:60*60*1000,max:5}), (req, res,
     res.setHeader('Content-Length', stat.size);
     res.setHeader('Content-Disposition', 'attachment; filename="agyan360-property-promo.mp4"');
     res.sendFile(outputPath, error => {
-      fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+      cleanupVideoJob(req).catch(cleanupError => console.error('Video cleanup failed:', cleanupError.message));
       if (error && !res.headersSent) res.status(500).json({ error: 'Could not send the generated MP4.' });
     });
   } catch (error) {
     console.error('Video generation failed:', error.message);
-    await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    await cleanupVideoJob(req);
     if (!res.headersSent) res.status(503).json({ error: `MP4 generation failed: ${error.message}` });
   }
 });

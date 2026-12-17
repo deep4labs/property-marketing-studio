@@ -1202,24 +1202,32 @@ async function makePropertyVideo() {
     propertyVideoUrl = URL.createObjectURL(blob);
     preview.src = propertyVideoUrl;
     preview.style.display = 'block';
+
+    // Show download as soon as the server has returned a valid MP4.
+    // Some mobile browsers never fire loadedmetadata reliably, so don't
+    // make the download button depend on preview metadata.
+    downloadBtn.disabled = false;
+    downloadBtn.style.display = 'block';
+    status.textContent = 'MP4 तैयार है। Preview चलाएँ या नीचे Download बटन दबाएँ।';
+
     preview.onloadedmetadata = () => {
-      if (!Number.isFinite(preview.duration) || preview.duration < 14.5 || preview.duration > 15.5) {
-        status.textContent = 'MP4 received, but its duration could not be verified as 15 seconds. Download is disabled.';
-        downloadBtn.style.display = 'none';
-        downloadBtn.disabled = true;
+      if (!Number.isFinite(preview.duration)) {
+        status.textContent = 'MP4 तैयार है। इस browser में duration नहीं पढ़ी जा सकी, लेकिन वीडियो डाउनलोड कर सकते हैं।';
         return;
       }
-      status.textContent = 'MP4 ready · ' + preview.duration.toFixed(2) + ' seconds · 720 × 1280. Preview it or download below.';
-      downloadBtn.disabled = false;
-      downloadBtn.style.display = 'block';
+      if (preview.duration < 14.5 || preview.duration > 15.5) {
+        status.textContent = 'MP4 तैयार है · अवधि ' + preview.duration.toFixed(2) + ' सेकंड है। Preview करें या डाउनलोड करें।';
+      } else {
+        status.textContent = 'MP4 तैयार है · ' + preview.duration.toFixed(2) + ' सेकंड · 720 × 1280. Preview करें या डाउनलोड करें।';
+      }
     };
     preview.onerror = () => {
-      status.textContent = 'The MP4 was created, but this browser could not preview it. Please try Chrome.';
+      status.textContent = 'MP4 तैयार है, लेकिन इस browser में Preview नहीं चल रहा। वीडियो फिर भी डाउनलोड किया जा सकता है।';
       downloadBtn.disabled = false;
       downloadBtn.style.display = 'block';
     };
     preview.load();
-    status.textContent = 'MP4 generated. Checking video duration…';
+    
   } catch (error) {
     status.textContent = error.message || 'Video generation failed. Please try again.';
     preview.style.display = 'none';

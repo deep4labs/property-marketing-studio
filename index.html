@@ -511,8 +511,8 @@ $('photos').addEventListener('change', event => {
       return;
     }
 
-    if (file.size > 8 * 1024 * 1024) {
-      alert('Each photo must be 8 MB or smaller. Please select a smaller photo.');
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Each photo must be 5 MB or smaller to keep video generation reliable on the free server. Please select a smaller photo.');
       selectedPhotos = [];
       $('photos').value = '';
       $('preview').innerHTML = '';

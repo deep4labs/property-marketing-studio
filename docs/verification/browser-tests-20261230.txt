@@ -1,0 +1,12 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> property-marketing-studio@0.2.0 test:browser
+> node test/browser.test.js
+
+Browser: 158.0.8127.0
+1440x900 owner login and layout PASS: {"scroll":1440,"window":1440,"button":44,"columns":"560px 560px"}
+1440x900 full UI flow PASS: 5 real gateway outputs via mock webhook; TXT; 3 PNG downloads ([[1080,1350],[1080,1920],[1080,1080]]); mock WAV invalidation/regeneration; real MP4 download 15.000000s
+768x1024 owner login and layout PASS: {"scroll":768,"window":768,"button":44,"columns":"354px 354px"}
+390x844 owner login and layout PASS: {"scroll":390,"window":390,"button":44,"columns":"366px"}
+390x844 full UI flow PASS: 5 real gateway outputs via mock webhook; TXT; 3 PNG downloads ([[1080,1350],[1080,1920],[1080,1080]]); mock WAV invalidation/regeneration; real MP4 download 15.000000s
+320x640 owner login and layout PASS: {"scroll":320,"window":320,"button":44,"columns":"296px"}

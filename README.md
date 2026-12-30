@@ -1,25 +1,18 @@
-# Property Marketing Studio — Gemini MVP
+# अGyan360 Property Marketing Studio
 
-A small Node.js + Express app. The browser sends property facts to your own backend; the backend calls Gemini. The API key is never placed in browser JavaScript.
+An existing private Express workspace for property marketing copy (five bilingual assets), three browser-generated PNG posters, and a server-rendered 15-second H.264/AAC MP4. The owner sign-in and expiring customer link routes remain in place. This is not a public demo.
 
-## Requirements
-- Node.js 20 or newer
-- A Gemini API key from https://aistudio.google.com/apikey
+## Local development and verification
+- Node 20+ (verification run on Node 24), npm, FFmpeg and ffprobe installed on the isolated test host.
+- `npm ci --ignore-scripts` for offline-safe dependency installation when the system FFmpeg is available.
+- Copy `.env.example` privately; provide only authorised credentials. `FFMPEG_PATH` can select an installed executable. `npm start` starts the app; `/health` returns a side-effect-free 200. Owner login uses the existing `ADMIN_TOKEN`.
+- Run `npm test` for synthetic tests. They start loopback stub servers, use synthetic-only credentials and data, and generate real local MP4 files without any Gemini, n8n, Supabase or production calls.
+- No database migrations are applied by these tests.
 
-## Run locally
-1. Extract this folder.
-2. Open a terminal in this folder.
-3. Run `npm install`.
-4. Copy `.env.example` to `.env`.
-5. Open `.env` and replace `PASTE_YOUR_PRIVATE_KEY_HERE` with your key. Do not share this file or commit it to GitHub.
-6. Run `npm start`.
-7. Open `http://localhost:3000` in your browser.
+## Staging-only n8n candidate
+The original inactive workflow and adapter handoff files were unavailable in this staging pass. `marketing-gateway.js` is a disabled-by-default local compatibility candidate, not a verified integration with the existing workflow. Recover and inspect the original workflow first; do not generate/import a duplicate. See `docs/HANDOVER.md` for the precise proposed contract and activation gates.
 
-## Model
-The default is `gemini-3.5-flash-lite`. If your AI Studio account does not allow this model, check the Rate Limits page in AI Studio and set `GEMINI_MODEL` in `.env` to a model shown as available to your project.
-
-## Security notes
-- Keep `.env` private. `.gitignore` excludes it from Git.
-- This starter has no user login, rate limiting, database, or production abuse protection. Add those before making it public or selling access.
-- Do not collect sensitive personal information. Review all AI-generated claims before publishing.
-- Uploaded photos are only previewed in the browser and are not sent to Gemini in this version.
+## Access and privacy
+- Keep `.env` private. The app authenticates owner sessions and validates customer shared links in Supabase using the existing visitor registration RPC. Exact hosted DB RLS and RPC audit remains blocked until the correct project is connected.
+- No repository source, handover, tests or integration exports are exposed from the app's static server. Only the existing UI and known media asset routes are allowed.
+- Review AI-generated claims before publishing. Do not enter sensitive personal information. Private staging credentials, customer data and private generation endpoints must never be deployed to GitHub Pages.

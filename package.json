@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test test/studio.test.js test/fixture.test.js",
+    "test:browser": "node test/browser.test.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

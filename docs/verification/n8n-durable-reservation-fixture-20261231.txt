@@ -1,0 +1,11 @@
+PASS duplicate concurrent claims one mock attempt
+PASS wrong lease/hash rejected
+PASS complete/cached replay
+PASS terminal failure cached replay
+PASS ambiguous UNKNOWN never reclaims
+PASS expired crash no stale finish/no reissue
+PASS outstanding RESERVED crash case
+PASS restored fresh DB replay preserves exact states/no calls
+PASS attempt_count CHECK
+PASS terminal immutable/mismatch restored
+10/10 PostgreSQL assertions PASS; 5 synthetic mock claim decisions; PostgreSQL 19.0 (PGlite 0.6.4); checkpoint snapshot size 4442082

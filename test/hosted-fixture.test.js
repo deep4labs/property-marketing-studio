@@ -29,6 +29,7 @@ try{
  const guest=await fetch(base+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fixture)});assert.equal(guest.status,401);pass('anonymous generation rejected');
  let launch={headless:true};
  if(process.env.PMS_TEST_BROWSER_MODULE){const packed=(await import(process.env.PMS_TEST_BROWSER_MODULE)).default;launch={...launch,executablePath:await packed.executablePath(),args:packed.args};}
+ if (target.protocol==='https:' && process.env.HTTPS_PROXY) { const proxy=new URL(process.env.HTTPS_PROXY); assert.ok(!proxy.username&&!proxy.password,'Proxy credentials must not be handled by this test'); launch.proxy={server:proxy.origin}; }
  browser=await chromium.launch(launch);
  console.log('Browser:',browser.version());
  for(const [w,h,full] of [[1440,900,true],[768,1024,false],[390,844,true],[320,640,false]]){

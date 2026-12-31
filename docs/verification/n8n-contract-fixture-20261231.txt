@@ -1,0 +1,34 @@
+PASS original identity/inactive 10 nodes
+PASS header auth declared, no credential exported
+PASS provider header auth declared, no credential binding exported
+PASS flat input accepted
+PASS nested Express input 400
+PASS invalid/missing/language rejected
+PASS unknown fields omitted
+PASS idempotency ignored
+PASS no durable nodes or code state
+PASS five keys accepted, extras stripped
+PASS incomplete/empty/malformed success retries
+PASS 401/403 no fallback
+PASS 404/408/429/5xx fallback
+PASS network-shaped no status stops
+PASS fallback validates never repeats
+PASS 50K original ceiling mismatch
+PASS respond mapping only
+17/17 original
+PASS nested envelope accepted, key internal only
+PASS flat rejected
+PASS missing key/header rejected
+PASS mismatch/nonhex rejected
+PASS duplicate/nonscalar header rejected
+PASS mixed case single header accepted
+PASS extra envelope field rejected
+PASS scalar/length/NUL/missing/lang rejection
+PASS unknown field stripped
+PASS exact five validated
+PASS incomplete/extra/nonstring/oversize reject no retry
+PASS 30K boundary
+PASS all status errors stop
+PASS HTTP built-in retries off
+PASS exact inactive same ID and count
+15/15 candidate; local VM only; not imported

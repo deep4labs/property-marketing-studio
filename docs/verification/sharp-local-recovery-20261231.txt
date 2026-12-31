@@ -1,0 +1,5 @@
+PASS invalid JPEG rejected 400
+PASS invalid WAV rejected 400
+PASS valid eight-photo render after rejection: 126795 bytes, H264/AAC 720x1280 15/1 15.000000s
+PASS post-render /health HTTP200
+4/4 LOCAL recovery checks PASS

@@ -1,0 +1,24 @@
+PASS public /health 200
+PASS anonymous generation rejected
+Browser: 158.0.8127.0
+PASS 1440x900 actual owner login, fixture-only banner and layout {"width":1440,"scroll":1440,"button":44}
+PASS 1440 actual deterministic five-output UI
+PASS 1440 TXT download contents
+PASS 1440 three actual PNG downloads
+PASS 1440 actual server synthetic silent WAV
+PASS 1440 stale audio reset and regeneration
+PASS 1440 actual FFmpeg MP4 H264/AAC 720x1280 15fps 15.000000s
+PASS 1440 no page JS errors
+PASS 768x1024 actual owner login, fixture-only banner and layout {"width":768,"scroll":768,"button":44}
+PASS 768 no page JS errors
+PASS 390x844 actual owner login, fixture-only banner and layout {"width":390,"scroll":390,"button":44}
+PASS 390 actual deterministic five-output UI
+PASS 390 TXT download contents
+PASS 390 three actual PNG downloads
+PASS 390 actual server synthetic silent WAV
+PASS 390 stale audio reset and regeneration
+PASS 390 actual FFmpeg MP4 H264/AAC 720x1280 15fps 15.000000s
+PASS 390 no page JS errors
+PASS 320x640 actual owner login, fixture-only banner and layout {"width":320,"scroll":320,"button":44}
+PASS 320 no page JS errors
+TOTAL 22/22 fixture checks passed; HOSTED synthetic only

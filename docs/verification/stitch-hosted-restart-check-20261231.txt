@@ -1,0 +1,4 @@
+PASS restart fresh /health 200
+PASS exact new Stitch/fixture HTML after restart
+PASS post-restart owner synthetic copy 5 outputs; no video-render request used
+3/3 restart recovery checks PASS

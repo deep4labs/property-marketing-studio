@@ -1,0 +1,9 @@
+PASS anonymous protected API 401
+PASS owner-only fixture marker; no-store/noindex
+PASS protected source route /server.js 404
+PASS protected source route /marketing-gateway.js 404
+PASS protected source route /.env 404
+PASS protected source route /docs/HANDOVER.md 404
+PASS protected source route /test/hosted-fixture.test.js 404
+PASS sharing disabled in fixture (503)
+8/8 HOSTED security checks PASS

@@ -219,19 +219,30 @@ footer{
 }
 </style>
 <style>
-.fixture-banner{background:#fff3d3;color:#65460c;padding:12px 20px;text-align:center;font-size:14px;font-weight:700;border-bottom:1px solid #e9c984}
-/* Local responsive design pass; no Google Stitch assets were received. */
-:root{--navy:#172a2c;--gold:#cfa66b;--bg:#f7f5ee;--ink:#17312e;--muted:#56706b;--line:#d9e3db;--white:#fffefa;--cta:#12634f;--cta-hover:#0b513f}
-body{background:var(--bg);font-size:15px;overflow-wrap:anywhere}
-header{background:linear-gradient(125deg,#102e29,#204a3d);padding:28px 24px 0;color:#fffefa}
-.wrap{max-width:1180px}.brand{font-size:17px;letter-spacing:.08em;color:#f2d7aa}.brand span{font-size:10px;color:#d6e6de;font-weight:600}
-.hero-row{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:23px 0}.eyebrow{color:#d7b77d;font-size:10px;font-weight:800;letter-spacing:.12em}.hero{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;line-height:1.07;max-width:620px;margin:8px 0 0;font-weight:800}.sub{max-width:575px;color:#d4e5dc;font-size:15px;margin:12px 0 0;line-height:1.6}.hero-badge{border:1px solid #739287;border-radius:12px;white-space:nowrap;padding:13px 16px;color:#e4f0e9;font-size:12px}.hero-badge span{font-size:19px;color:#f2d7aa;font-weight:800}.hero-badge i{display:inline-block;height:4px;width:4px;border-radius:50%;background:#cfa66b;margin:0 5px 2px}
-.workflow-nav{display:flex;gap:8px;flex-wrap:wrap;padding:3px 0 14px}.workflow-nav a{color:#f4f8f5;text-decoration:none;border:1px solid #638478;border-radius:8px;padding:11px 13px;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:700}.workflow-nav a:hover{background:#315f4a}
-main{max-width:1180px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:20px auto;gap:20px;padding:0 20px 40px;align-items:start}
-.card{min-width:0;background:#fffefa;border-radius:18px;padding:25px;border:1px solid #dce6de;box-shadow:0 6px 28px #18352c0b;scroll-margin-top:20px}.step-label{font-size:11px;letter-spacing:.09em;font-weight:800;color:#816031;margin:0 0 7px}.card h2{font-size:23px;letter-spacing:-.02em;margin:0 0 10px}.section-desc{color:var(--muted);line-height:1.6;margin:0 0 18px;font-size:14px}.grid>div{min-width:0}label{font-size:13px;color:#345249;margin:14px 0 6px}input,select,textarea{border-radius:10px;border:1px solid #c9d9d0;background:#fff;font-size:16px;min-height:44px;padding:11px 12px}textarea{min-height:100px}input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;accent-color:var(--cta)}input[type=range]{padding:0;accent-color:var(--cta)}input[type=file]{padding:9px;background:#f7faf7;max-width:100%;font-size:14px}input[type=file]::file-selector-button{background:#e2eee7;padding:10px;border:0;border-radius:6px;color:#154938;margin-right:8px;font-weight:700}
-button{min-height:44px;border-radius:10px;font:inherit;font-weight:700;font-size:14px;line-height:1.3;transition:background .15s ease}button.primary,.video-studio button{background:var(--cta);color:white}button.primary:hover:not(:disabled),.video-studio button:hover:not(:disabled){background:var(--cta-hover)}button.secondary,.export-kit{background:#e9f1e9;color:#154938}.copy,.poster-card button{background:#20443b;color:white;min-height:44px}.export-kit{margin:8px 0 5px;width:100%}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #b88a35;outline-offset:3px}.pill{color:#245747;background:#e9f3ec;padding:7px 10px;font-size:12px}.hint,.status,.video-status{font-size:13px;line-height:1.6;color:#465f55}.empty{border:1px dashed #d0ded2;border-radius:14px;background:#f9fbf8;padding:25px 16px;font-size:14px}.output{background:#fbfdfb;border:1px solid #d6e4db;padding:16px}.output h3{font-size:15px;margin:0}.output p{font-size:14px;line-height:1.65}.output-head{align-items:flex-start}.preview img{width:104px;height:104px;border-radius:12px}.poster-card{background:#f9fbf8;border-radius:14px;padding:14px}.poster-card button{font-size:14px}.poster-card h3{font-size:15px;min-height:44px}.poster-preview{border-radius:12px}.video-studio canvas,.video-studio video{display:block;width:100%;max-width:360px;margin:14px auto;border-radius:12px;background:#102e29}.video-studio button{width:100%;margin-top:12px}.video-studio button#suggestVoiceScriptBtn{background:#e9f1e9;color:#154938}.voiceover-panel label{display:block;min-width:0}.voiceover-panel audio{max-width:100%}footer{max-width:1180px;padding:0 20px 15px;font-size:12px;line-height:1.5}
-@media(max-width:760px){header{padding:18px 16px 0}.brand{font-size:15px}.hero-row{display:block;padding:18px 0}.hero{font-size:30px}.hero-badge{display:none}.workflow-nav{gap:6px}.workflow-nav a{font-size:12px;padding:9px 10px}.sub{font-size:14px}main{grid-template-columns:minmax(0,1fr);margin:14px auto;gap:14px;padding:0 12px 25px}.card{padding:17px;border-radius:15px}.card h2{font-size:21px}.grid{gap:8px}.poster-grid{grid-template-columns:minmax(0,1fr)}.poster-card h3{min-height:0}.poster-preview{max-width:320px}.preview img{width:80px;height:80px}.output-head{gap:7px}.output h3{font-size:14px}.output p{font-size:14px}.video-studio .voiceover-panel{padding:10px!important}}
-@media(max-width:390px){.grid{grid-template-columns:minmax(0,1fr)}.workflow-nav a{padding:8px 9px}.hero{font-size:27px}}
+/* Adapted from the verified Google Stitch Property Marketing Studio desktop/mobile design system.
+   Existing application markup, input IDs, routes, scripts, copy and media behavior are unchanged. */
+:root{
+  --navy:#17375E;--sapphire:#17375E;--gold:#B5934B;--bg:#F7F4ED;--ink:#17375E;
+  --muted:#3E4949;--line:#C9C6C0;--white:#FFFFFF;--cta:#087F83;--cta-hover:#00696D;
+  --sage:#2E6F4E;--teal-tint:#E7F3F3;--blue-tint:#EBF1FF;--error:#B62419;
+  --display:'Playfair Display',Georgia,Cambria,'Times New Roman',serif;
+  --body:Poppins,Inter,'Noto Sans Devanagari',system-ui,-apple-system,Segoe UI,sans-serif;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+header{background:var(--white);color:var(--ink);border-bottom:1px solid var(--line);padding:24px 32px 0}
+.wrap{max-width:1360px;margin:auto}.brand{color:var(--sapphire);letter-spacing:.02em;font-weight:800;font-size:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.brand span{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.09em}
+.hero-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0}.eyebrow{color:var(--cta-hover);font-size:12px;letter-spacing:.1em;font-weight:800}.hero{font-family:var(--display);font-size:clamp(30px,3.1vw,40px);line-height:1.2;letter-spacing:-.025em;color:var(--sapphire);font-weight:600;max-width:690px;margin:8px 0 0}.sub{font-size:16px;line-height:1.5;color:var(--muted);max-width:650px;margin:12px 0 0}.hero-badge{background:var(--teal-tint);border:1px solid var(--cta);border-radius:12px;color:var(--sapphire);padding:16px;white-space:nowrap;font-size:13px;font-weight:600}.hero-badge span{color:var(--cta-hover);font-size:20px;font-weight:800}.hero-badge i{width:5px;height:5px;background:var(--gold);display:inline-block;border-radius:50%;margin:0 6px 2px}
+.workflow-nav{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 16px}.workflow-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--sapphire);text-decoration:none;font-size:14px;font-weight:700}.workflow-nav a:first-child{background:var(--teal-tint);border-color:var(--cta);color:var(--cta-hover)}.workflow-nav a:hover{background:var(--blue-tint);color:var(--sapphire)}
+.fixture-banner{background:#FFF3D3;color:#65460C;padding:12px 16px;text-align:center;font-size:14px;font-weight:700;border-bottom:1px solid var(--gold)}.fixture-banner button{display:inline-block;background:var(--white);color:var(--sapphire);border:1px solid var(--gold);margin:8px 0 0 12px;min-height:44px}.fixture-banner button:hover{background:var(--teal-tint)}@media(max-width:640px){.fixture-banner button{display:block;margin:8px auto 0;width:100%;max-width:280px}}
+main{max-width:1360px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:'details kit' 'details media' 'posters posters' 'review review' 'video video';gap:24px;align-items:start;margin:24px auto;padding:0 32px 48px}
+#details{grid-area:details}#kit{grid-area:kit}#media{grid-area:media}#posters{grid-area:posters}#property-preview{grid-area:review}#video{grid-area:video}.full{grid-column:auto}
+.card{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 4px 16px #17375E0B;scroll-margin-top:16px}.step-label{color:var(--cta-hover);font-size:12px;font-weight:800;letter-spacing:.08em;margin:0 0 8px}.card h2{font-family:var(--display);font-size:26px;line-height:1.28;font-weight:600;color:var(--sapphire);margin:0 0 8px}.card h3{color:var(--sapphire);font-size:16px;line-height:1.4}.section-desc{font-size:15px;line-height:1.6;margin:0 0 24px;color:var(--muted)}.grid{gap:16px}.grid>div{min-width:0}label{font-size:14px;font-weight:700;line-height:20px;color:var(--sapphire);margin:16px 0 8px}
+input,select,textarea{background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 12px;min-height:44px;font-family:var(--body);font-size:16px;line-height:24px}input::placeholder,textarea::placeholder{color:#616969}textarea{min-height:100px}input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;accent-color:var(--cta)}input[type=range]{padding:0;accent-color:var(--cta)}input[type=file]{background:var(--teal-tint);max-width:100%;font-size:14px;padding:8px}input[type=file]::file-selector-button{background:var(--white);color:var(--sapphire);padding:10px;border:1px solid var(--line);border-radius:8px;margin-right:8px;font-weight:700}
+button{min-height:44px;border-radius:8px;font-family:var(--body);font-weight:700;font-size:14px;line-height:1.4;transition:background .15s ease}button.primary,.video-studio button{background:var(--cta);color:var(--white)}button.primary:hover:not(:disabled),.video-studio button:hover:not(:disabled){background:var(--cta-hover)}button.secondary,.export-kit{background:var(--teal-tint);color:var(--sapphire);border:1px solid var(--cta)}.copy,.poster-card button{background:var(--sapphire);color:var(--white);min-height:44px}.export-kit{width:100%;margin:12px 0}.primary{margin-top:24px}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sapphire);outline-offset:3px}
+.pills{gap:8px;margin:12px 0}.pill{color:var(--sapphire);background:var(--teal-tint);border-radius:24px;padding:7px 12px;font-size:12px;line-height:1.4;font-weight:700}.hint,.status,.video-status{font-size:14px;color:var(--muted);line-height:1.55;margin:12px 0}.empty{border:1px dashed var(--line);border-radius:12px;background:var(--bg);padding:24px 16px;color:var(--muted);font-size:14px}.output{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}.output h3{font-size:16px;color:var(--sapphire);margin:0}.output p{font-size:14px;line-height:1.7;color:var(--muted)}.output-head{align-items:flex-start;gap:12px}.preview img{width:96px;height:96px;border-radius:8px}.poster-grid{gap:16px}.poster-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}.poster-card button{font-size:14px}.poster-card h3{font-size:15px;min-height:44px}.poster-preview{border-radius:8px}
+.video-studio canvas,.video-studio video{display:block;width:100%;max-width:360px;margin:16px auto;border-radius:12px;background:var(--sapphire)}.video-studio button{width:100%;margin-top:12px}.video-studio button#suggestVoiceScriptBtn{background:var(--teal-tint);color:var(--sapphire);border:1px solid var(--cta)}.voiceover-panel{background:var(--blue-tint)!important;border:1px solid var(--line)!important;border-radius:12px!important}.voiceover-panel label{display:block;min-width:0}.voiceover-panel audio{max-width:100%}.voiceover-panel h3{color:var(--sapphire)!important}footer{max-width:1360px;padding:0 32px 16px;font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:900px){header{padding:16px 16px 0}.brand{font-size:18px}.brand span{font-size:10px}.hero-row{display:block;padding:16px 0}.hero{font-size:32px;line-height:1.25}.hero-badge{display:none}.workflow-nav{gap:8px;padding:0 0 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;max-width:100%}.workflow-nav a{font-size:12px;padding:8px 12px;flex:0 0 auto;white-space:nowrap}.fixture-banner{font-size:12px;line-height:1.5;padding:9px 12px}.sub{font-size:15px;line-height:1.5}main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'details' 'kit' 'media' 'posters' 'review' 'video';margin:16px auto;gap:16px;padding:0 16px 32px}.card{padding:16px;border-radius:12px}.card h2{font-size:24px}.section-desc{margin-bottom:16px}.grid{gap:8px}label{margin:12px 0 6px}.poster-grid{grid-template-columns:minmax(0,1fr)}.poster-card h3{min-height:0}.poster-preview{max-width:320px}.preview img{width:80px;height:80px}.output-head{gap:8px}.output h3{font-size:15px}.output p{font-size:14px}.video-studio .voiceover-panel{padding:12px!important}footer{padding:0 16px 16px}}
+@media(max-width:430px){.grid{grid-template-columns:minmax(0,1fr)}.hero{font-size:27px;line-height:1.2}.hero-row{padding:12px 0}.workflow-nav a{padding:8px 10px}.brand{gap:4px}.output-head{flex-wrap:wrap}.copy{width:auto;max-width:100%}.card{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -538,6 +549,46 @@ function getPropertyData() {
   };
 }
 
+// Synthetic fixture UI only. The live/provider configuration has no fixture banner.
+const fixtureModeUI = Boolean(document.querySelector('.fixture-banner'));
+const fixtureHelp = 'This owner-only demo accepts Fixture Residence, Fixture City and no broker/contact. Use the fictional sample button; real property generation is disabled.';
+function fixtureBlocked(data) {
+  return fixtureModeUI && (data.name !== 'Fixture Residence' || data.location !== 'Fixture City' || Boolean(data.broker || data.phone));
+}
+async function loadFixtureSample() {
+  const sample = {name:'Fixture Residence',price:'₹65 lakh',location:'Fixture City',bhk:'3 BHK',area:'1450 sq. ft.',broker:'',phone:'',possession:'',amenities:'',description:''};
+  Object.entries(sample).forEach(([id,value]) => { $(id).value=value; });
+  $('type').value='Apartment / Flat'; $('propertyStatus').value='Ready to Move'; $('language').value='both';
+  generatedKit=[]; $('downloadKitBtn').disabled=true; $('prompt').value='';
+  $('results').textContent='Fictional sample loaded. Generate the marketing kit when ready.';
+  $('voiceScript').value=''; invalidateVoiceover(); $('musicOn').checked=false;
+  if (propertyVideoUrl) { URL.revokeObjectURL(propertyVideoUrl); propertyVideoUrl=null; }
+  $('propertyVideoPreview').removeAttribute('src'); $('propertyVideoPreview').style.display='none'; $('downloadVideoBtn').style.display='none'; $('downloadVideoBtn').disabled=true;
+  // Synthetic labeled color tile only, generated locally; no real photograph or remote content.
+  try {
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#E7F3F3';ctx.fillRect(0,0,1080,1350);
+    ctx.fillStyle='#17375E';ctx.fillRect(0,0,1080,300);ctx.fillStyle='#FFFFFF';ctx.font='bold 42px sans-serif';ctx.fillText('SYNTHETIC FIXTURE',70,160);
+    ctx.fillStyle='#087F83';ctx.fillRect(100,390,880,650);ctx.fillStyle='#FFFFFF';ctx.font='bold 54px sans-serif';ctx.fillText('DEMO IMAGE ONLY',220,720);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));
+    if (!blob) throw Error('Synthetic image unavailable');
+    const transfer=new DataTransfer();transfer.items.add(new File([blob],'synthetic-fixture.jpg',{type:'image/jpeg'}));
+    $('photos').files=transfer.files;$('photos').dispatchEvent(new Event('change',{bubbles:true}));
+    $('statusMessage').textContent='Fictional details and a labeled synthetic image loaded. No live provider calls.';
+  } catch {
+    $('photos').value='';$('photos').dispatchEvent(new Event('change',{bubbles:true}));
+    $('statusMessage').textContent='Fictional details loaded. Select a non-sensitive synthetic JPEG manually for posters/video.';
+  }
+}
+if (fixtureModeUI) {
+  const button=document.createElement('button');button.type='button';button.id='loadFixtureSampleBtn';button.textContent='Load fictional sample (replace form)';
+  button.addEventListener('click',loadFixtureSample);document.querySelector('.fixture-banner').appendChild(button);
+  $('statusMessage').textContent=fixtureHelp;
+  $('name').placeholder='Fixture Residence (demo)'; $('location').placeholder='Fixture City (demo)'; $('price').placeholder='₹65 lakh (fictional)'; $('broker').placeholder='Leave blank in fixture'; $('phone').placeholder='Leave blank in fixture';
+  $('generateVoiceBtn').textContent='Create silent test WAV / Preview';
+  $('voiceStatus').textContent='Synthetic fixture: preview is 1-second silence, not a Gemini voice.';
+}
+
 function isTemporaryGeminiError(status) {
   return [408, 429, 500, 502, 503, 504].includes(status);
 }
@@ -636,6 +687,11 @@ $('photos').addEventListener('change', event => {
 // GENERATE FIVE MARKETING ASSETS
 async function generate() {
   const d = getPropertyData();
+  if (fixtureBlocked(d)) {
+    generatedKit=[]; $('downloadKitBtn').disabled=true; $('statusMessage').textContent=fixtureHelp;
+    $('results').innerHTML='<div class="empty"></div>'; $('results').firstElementChild.textContent=fixtureHelp;
+    return;
+  }
 
   if (!d.name || !d.price || !d.location) {
     alert('Please fill Property Name, Price and Location.');
@@ -697,8 +753,7 @@ async function generate() {
       </div>
     `).join('');
 
-    status.textContent =
-      'Done! Review every fact before publishing.';
+    status.textContent = fixtureModeUI ? 'Fictional test kit ready. Do not publish; no live provider was called.' : 'Done! Review every fact before publishing.';
 
   } catch {
     const message = requestErrorMessage || (responseReceived
@@ -912,6 +967,7 @@ function renderPoster(img, d, width, height, formatName) {
 
 // GENERATE ALL THREE POSTERS
 async function createAllPosters() {
+  if (fixtureBlocked(getPropertyData())) { $('posterStatus').textContent=fixtureHelp; return; }
   if (!selectedPhotos.length) {
     alert('Please upload at least one property photo first.');
     return;
@@ -1082,7 +1138,7 @@ function invalidateVoiceover() {
   $('voicePreview').removeAttribute('src');
   $('voicePreview').pause();
   $('voicePreview').style.display = 'none';
-  $('voiceStatus').textContent = 'Script बदली गई है। नई आवाज़ Generate करें।';
+  $('voiceStatus').textContent = fixtureModeUI ? 'Script changed. Create another silent test WAV; no Gemini voice.' : 'Script बदली गई है। नई आवाज़ Generate करें।';
 }
 
 function suggestHindiVoiceScript() {
@@ -1096,10 +1152,11 @@ function suggestHindiVoiceScript() {
   const script = `क्या आप अपने सपनों की प्रॉपर्टी तलाश रहे हैं? मिलिए ${name} से। ${location} ${detailsLine} ${price} सही प्रॉपर्टी चुनने का यह अच्छा अवसर हो सकता है। ${contact}`;
   $('voiceScript').value = script.replace(/\s+/g, ' ').trim();
   invalidateVoiceover();
-  $('voiceStatus').textContent = 'स्क्रिप्ट तैयार है। चाहें तो इसे एडिट करें, फिर महिला आवाज़ बनाएं।';
+  $('voiceStatus').textContent = fixtureModeUI ? 'Fictional script ready. Preview will be silent test audio.' : 'स्क्रिप्ट तैयार है। चाहें तो इसे एडिट करें, फिर महिला आवाज़ बनाएं।';
 }
 
 async function generateHindiVoice() {
+  if (fixtureBlocked(getPropertyData())) { $('voiceStatus').textContent=fixtureHelp; return false; }
   const text = $('voiceScript').value.trim();
   if (text.length < 8) { alert('पहले Voiceover Script लिखें या Property से Script बनाएं।'); return false; }
   const btn = $('generateVoiceBtn');
@@ -1107,12 +1164,12 @@ async function generateHindiVoice() {
   const version = ++voiceVersion;
   voiceoverBlob = null;
   btn.disabled = true;
-  btn.textContent = 'महिला आवाज़ तैयार हो रही है…';
-  $('voiceStatus').textContent = 'Gemini AI महिला हिंदी आवाज़ बना रहा है। कृपया प्रतीक्षा करें…';
+  btn.textContent = fixtureModeUI ? 'Preparing silent test WAV…' : 'महिला आवाज़ तैयार हो रही है…';
+  $('voiceStatus').textContent = fixtureModeUI ? 'Preparing 1-second synthetic silence. No provider call.' : 'Gemini AI महिला हिंदी आवाज़ बना रहा है। कृपया प्रतीक्षा करें…';
   try {
     const response = await fetch('/api/generate-voice', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text })
+      body: JSON.stringify({ text: fixtureModeUI ? 'Synthetic silent fixture script' : text })
     });
     if (!response.ok) {
       const payload = await response.json().catch(() => ({}));
@@ -1127,7 +1184,7 @@ async function generateHindiVoice() {
     $('voicePreview').src = voiceoverUrl;
     $('voicePreview').style.display = 'block';
     $('voicePreview').load();
-    $('voiceStatus').textContent = 'महिला हिंदी आवाज़ तैयार है। Preview सुनें, फिर Final MP4 बनाएं।';
+    $('voiceStatus').textContent = fixtureModeUI ? 'Silent test WAV ready (1 second). This is NOT a Gemini female voice.' : 'महिला हिंदी आवाज़ तैयार है। Preview सुनें, फिर Final MP4 बनाएं।';
     return true;
   } catch (error) {
     voiceoverBlob = null;
@@ -1135,11 +1192,12 @@ async function generateHindiVoice() {
     return false;
   } finally {
     btn.disabled = false;
-    btn.textContent = 'महिला आवाज़ बनाएं / Preview';
+    btn.textContent = fixtureModeUI ? 'Create silent test WAV / Preview' : 'महिला आवाज़ बनाएं / Preview';
   }
 }
 
 async function makePropertyVideo() {
+  if (fixtureBlocked(getPropertyData())) { $('videoStatus').textContent=fixtureHelp; return; }
   if (videoGenerating) return;
   if (!selectedPhotos || selectedPhotos.length === 0) {
     alert('Please upload at least one property photo first.');

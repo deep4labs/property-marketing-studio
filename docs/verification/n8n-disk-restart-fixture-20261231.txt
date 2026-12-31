@@ -1,0 +1,6 @@
+PASS first independent process committed completed and outstanding reservations
+PASS second independent process reopened disk: complete, reserved, hash mismatch and wrong lease
+PASS third independent process committed reservation then exited without database close
+PASS fourth independent process: committed reservation survived abrupt prior exit; no extra claim
+4/4 disk-backed PostgreSQL process-restart synthetic checks PASS (one session at a time, no provider, not hosted)
+Disposable private database cleaned

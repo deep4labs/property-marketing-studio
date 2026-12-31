@@ -1,0 +1,11 @@
+# Property demo bilingual voice preview — 31 Dec 2026
+
+Owner explicitly authorized two free Gemini voice samples. The two uploaded WAV references remain private; they were not uploaded to a provider or public repo. The requested style uses the same known Gemini 3.8 Flash TTS Kore preset as the prior reference project, not a voice clone; exact acoustic match has not been verified.
+
+Both sample scripts were generated once via Google AI Studio's unlinked speech playground (No API key selected throughout, no billing or project/API key creation, no Smart Reader reserved API key use). Actual playback controls appeared: Hindi UI 0:11, media duration 11.18 seconds; English UI 0:12. User-provided source WAVs not published. These are two different fictional property scripts:
+- Hindi: सैफायर ग्रोव, सैंपल सिटी में एक काल्पनिक दो बीएचके अपार्टमेंट। एक हजार पचास वर्ग फुट, उदाहरण की कीमत पैंसठ लाख रुपये। यह केवल मार्केटिंग डेमो है।
+- English: Discover Sapphire Grove, a fictional two-bedroom apartment concept in Sample City. One thousand fifty square feet, with an illustrative price of sixty-five lakh rupees. For demonstration only.
+
+**BLOCKED for WAV file export**: official Hindi Download button was clicked once; browser waitForEvent(download) timed out. Attempted documented media download was rejected by browser protocol security (data: audio URL, only HTTP(S) permitted). Do not bypass browser security, extract data URLs, or repeat provider calls. Separate English preview was subsequently generated once and confirmed in its own dialog. Both result tabs preserved for legitimate manual export, no further generation. The model player result is not independently downloaded/decoded, and no content/voice approval or final speech/video completion is claimed.
+
+Once the owner can export both recordings with the native controls and provide the files, verify sample format, distinct hash, duration, words and voice; resize/pad silence (not cut words) to 15 seconds, mux into respective original fictional vertical MP4 with FFmpeg; verify end-to-end Hindi and English selection, audible media and all download assets. Public static commit efbf80ba933d8a2cc163e062daae611d36d76a9d remains silent and truthful; original staging and production untouched. No real provider backend activation or paid calls.

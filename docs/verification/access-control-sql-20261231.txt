@@ -1,0 +1,31 @@
+ENGINE: PostgreSQL 17.5 on aarch64-unknown-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit
+PASS 1: RLS enabled on both tables; no policies
+PASS 2: SECURITY DEFINER and RPC return type, narrow execution grant
+PASS 3: Service role issues two independent 25-visitor invitations and expired fixture
+PASS 4: First registration increments visitor count exactly once
+PASS 5: Replaying known visitor is idempotent
+PASS 6: Same visitor in other invitation isolated by access_id
+PASS 7: Visitors 2 through 25 all accepted and exactly 25 tracked
+PASS 8: 26th unique visitor rejected with no phantom visitor row
+PASS 9: Existing visitor still accepted at exact cap
+PASS 10: Multiple queued requests on full invite all reject without extra row
+PASS 11: Expired new invitation rejects and removes attempted visitor
+PASS 12: An expired previously registered invitation also rejects replay/new but preserves history
+PASS 13: Revocation invalidates existing and new visitor without count change
+PASS 14: Revoking invite A leaves invite B usable independently
+PASS 15: Invalid access id yields foreign key exception (app pre-checks link)
+PASS 16: anon cannot directly read shared_access
+PASS 17: anon cannot directly read access_visitors
+PASS 18: anon cannot create invitation
+PASS 19: anon cannot close invitation
+PASS 20: anon cannot directly execute registration RPC
+PASS 21: authenticated cannot directly read shared_access
+PASS 22: authenticated cannot directly read access_visitors
+PASS 23: authenticated cannot create invitation
+PASS 24: authenticated cannot close invitation
+PASS 25: authenticated cannot directly execute registration RPC
+PASS 26: Role-denial attempts left both invitations unchanged
+ROLLBACK CHECK: local identity consumed one ID even though visitor row removed
+PASS 27: Fixture rollback restores rows/count; identity sequence still advances
+PASS 28: Cascade fixture cleanup removes all invitations/visitors
+TOTAL: 28 PASS, 0 FAIL — in-memory PostgreSQL WASM, not hosted/concurrent sessions.

@@ -1,0 +1,43 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> property-marketing-studio@0.2.0 test
+> node --test test/studio.test.js test/fixture.test.js
+
+✔ fixture mode refuses real provider config and weak/non-fixture owner token (1954.214022ms)
+✔ fixture mode remains owner-only, labels copy and returns silent WAV with all remote services absent (478.599618ms)
+✔ property input requires scalar facts and valid language; strips unknown fields (602.891615ms)
+✔ asset contract accepts only five bounded nonempty strings (0.829501ms)
+✔ gateway disabled and invalid config fail closed, no fetch (1.137025ms)
+✔ retry gate reuses one signed key and retries only with explicit verified upstream idempotency (5.197569ms)
+✔ public health is side effect free; anonymous main and API protected (21.716787ms)
+✔ owner auth, invalid login, forged cookie, no-cache (33.091823ms)
+✔ owner cannot read server source, env, handover, gateway, or test file (17.549813ms)
+✔ admin actions require separate admin session (3.068828ms)
+✔ generation rejects cross-origin and malformed body before any upstream call (18.208727ms)
+✔ authenticated same-scope repeats and simultaneous requests produce one webhook call (58.433568ms)
+✔ valid customer link issues visitor and access cookies; repeat preserves one visitor (58.303822ms)
+✔ raw share cookie missing visitor denied; expired/revoked links denied (59.982279ms)
+✔ different visitor scope uses distinct idempotency result and webhook key (17.400934ms)
+✔ visitor cap denies unregistered ID but registered visitor remains valid (36.052548ms)
+✔ failed upstream response is not duplicated by immediate manual replay or fallback (36.503043ms)
+✔ malformed workflow output rejected, not leaked (14.772124ms)
+✔ revocation invalidates current visitor on next request (6.387113ms)
+✔ invalid uploaded photo rejects and releases render slot (30.822947ms)
+✔ invalid WAV rejects and releases render slot (31.664955ms)
+Validated one.mp4: 39366 bytes, 720x1280, 15/1, 15.000000s H264/AAC
+✔ actual one-photo MP4 validates 720x1280, 15fps, duration, H264/AAC (1745.101896ms)
+Validated eight.mp4: 264299 bytes, 720x1280, 15/1, 15.000000s H264/AAC
+✔ actual eight-photo MP4 validates duration and optional bundled audio path (2382.27591ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5539.627937
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

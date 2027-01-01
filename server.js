@@ -10,6 +10,7 @@ import { createClient } from '@supabase/supabase-js';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { createMarketingGateway, validateProperty, validateAssets, GatewayError } from './marketing-gateway.js';
+import { createPrivateVoicePreview } from './private-voice-preview.js';
 
 let ffmpegPath = process.env.FFMPEG_PATH || 'ffmpeg';
 try {
@@ -234,6 +235,9 @@ app.post('/api/admin/login', rateLimit({windowMs:15*60*1000,max:8,message:'ब�
   return res.json({ success: true });
 });
 
+// Private reviewed audio/visual package: fixture-only existing owner session, never shared-link access.
+app.use('/voice-preview', createPrivateVoicePreview({fixtureMode,isOwnerSession,rateLimit}));
+
 // Protect the main website and all generation APIs. Customers must first open a valid /share/:token link.
 app.use(async (req, res, next) => {
   if (req.path === '/login' || req.path === '/api/admin/login' || req.path === '/api/admin/session' || req.path === '/api/admin/session/logout' || req.path === '/admin' || req.path.startsWith('/share/') || req.path === '/health') return next();
@@ -263,7 +267,7 @@ app.get(['/', '/index.html'], async (_req, res, next) => {
   if (!fixtureMode) return res.sendFile(path.join(__dirname, 'index.html'));
   try {
     const html = await fs.readFile(path.join(__dirname,'index.html'),'utf8');
-    return res.type('html').send(html.replace('<!-- STUDIO_MODE_BANNER -->','<div class="fixture-banner" role="status">Synthetic fixture mode — owner-only test. Use Fixture Residence, Fixture City and no contact details. Text is deterministic and voice WAV is silence. No provider or database calls.</div>'));
+    return res.type('html').send(html.replace('<!-- STUDIO_MODE_BANNER -->','<div class="fixture-banner" role="status">Synthetic fixture mode — owner-only test. Use Fixture Residence, Fixture City and no contact details. Text is deterministic and voice WAV is silence. No provider or database calls. <a href="/voice-preview/">Private verified voice preview</a>.</div>'));
   } catch(error) { next(error); }
 });
 app.get(['/agyan360-soft-original-music.wav', '/assets/agyan360-soft-original-music.wav'], (_req, res) => res.sendFile(path.join(__dirname, 'agyan360-soft-original-music.wav')));

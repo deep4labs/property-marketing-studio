@@ -1,0 +1,40 @@
+SQLite version 3.54.1
+▶ D1-compatible SQLite isolation, claims and recovery
+  ✔ engine version and real concurrent independent SQLite connections (193.898382ms)
+  ✔ zero rows returning null never claims, no second attempt (1.717885ms)
+  ✔ different payload same scoped key conflicts (0.476801ms)
+  ✔ same key in distinct scope reserves independently; wrong scope never reads A cache (0.775471ms)
+  ✔ wrong lease or hash completion rejected (0.39046ms)
+  ✔ completion exact replay; no claim or terminal overwrite (0.635679ms)
+  ✔ invalid identity and result rejected before completion (1.065367ms)
+  ✔ ambiguous outcomes never reclaim; final failure cannot retry (5.898109ms)
+  ✔ expiry and late provider result become UNKNOWN, never reissue (1.271036ms)
+  ✔ lost response after successful INSERT remains reserved without a second claim (13.823036ms)
+  ✔ close and reopen file, complete and uncertain states persist (1.640256ms)
+✔ D1-compatible SQLite isolation, claims and recovery (225.880631ms)
+▶ local D1 binding with persistent workerd storage
+  ✔ two simultaneous binding callers, exactly one real claim and fake attempt (82.084302ms)
+  ✔ actual D1 batch success with zero changed rows is not a claim (53.729084ms)
+  ✔ payload mismatch conflicts and another scope cannot finish winner (72.922096ms)
+  ✔ exact completed replay and wrong lease rejection, no additional attempts (86.040755ms)
+  ✔ expired, failed and uncertain state cannot reserve again (159.557414ms)
+  ✔ dispose and open a new runtime over persisted D1 disk storage (593.094369ms)
+✔ local D1 binding with persistent workerd storage (1637.671722ms)
+▶ local synthetic worker HTTP auth, validation and durable replay
+  ✔ anonymous and invalid bearer rejected, no fake attempt (35.537816ms)
+  ✔ real customer-shaped input, wrong key/header, flat body, malformed/oversize rejected (30.253184ms)
+  ✔ concurrent requests return actual result or in-progress; exactly one fake attempt (39.680983ms)
+  ✔ replay returns exact five outputs with no additional attempt (14.16146ms)
+  ✔ same request key with altered language conflicts without output or attempt (16.224647ms)
+  ✔ deterministic failure becomes UNKNOWN; retry does not reissue after recovery (38.904825ms)
+  ✔ runtime restart keeps replay and never reissues fake attempt (393.871863ms)
+  ✔ persisted fake effect with failed completion is uncertain; fresh runtime replay never repeats it (531.856227ms)
+✔ local synthetic worker HTTP auth, validation and durable replay (1632.301842ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2251.951915

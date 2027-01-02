@@ -54,5 +54,26 @@ test('local synthetic worker HTTP auth, validation and durable replay',async t=>
   await mf.dispose();mf=start();db=await mf.getD1Database('DB');
   const r=await request();assert.equal(r.status,200);assert.deepEqual(await r.json(),first);assert.equal(await count(),1);
  });
+ await t.test('persisted fake effect with failed completion is uncertain; fresh runtime replay never repeats it',async()=>{
+  const lostKey=createHash('sha256').update('fixture-completion-failure').digest('hex');
+  const body={property,idempotencyKey:lostKey},opts={'Idempotency-Key':lostKey};
+  const attemptsFor=async()=>Number(await db.prepare('SELECT count(*) AS n FROM synthetic_fake_attempts WHERE request_key=?').bind(lostKey).first('n'));
+  const row=async()=>db.prepare('SELECT state,cached FROM synthetic_kit_reservation WHERE request_key=?').bind(lostKey).first();
+  // Fail ONLY the completion transition. The separate fake effect insert commits first;
+  // the fallback UNKNOWN transition is allowed. No real provider or hosted service.
+  await db.exec(`CREATE TRIGGER synthetic_completion_failure BEFORE UPDATE OF state ON synthetic_kit_reservation WHEN NEW.request_key='${lostKey}' AND NEW.state='COMPLETED' BEGIN SELECT RAISE(ABORT,'synthetic completion acknowledgement failure'); END`);
+  const resp=await request(body,opts);assert.equal(resp.status,503);
+  assert.deepEqual(await resp.json(),{error:'Completion uncertain'});
+  assert.equal(await attemptsFor(),1);assert.equal(await count(),2);
+  assert.deepEqual(await row(),{state:'UNKNOWN',cached:null});
+  await db.exec('DROP TRIGGER synthetic_completion_failure');
+  // Restart with the same on-disk D1 resources after the completion fault is gone.
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');
+  assert.equal(await attemptsFor(),1);assert.deepEqual(await row(),{state:'UNKNOWN',cached:null});
+  for(const retry of await Promise.all([request(body,opts),request(body,opts)])){
+   assert.equal(retry.status,503);assert.deepEqual(await retry.json(),{error:'Request ended without verified completion'});
+  }
+  assert.equal(await count(),2);assert.equal(await attemptsFor(),1);assert.deepEqual(await row(),{state:'UNKNOWN',cached:null});
+ });
  }finally{await mf.dispose();rmSync(dir,{recursive:true,force:true});}
 });
